@@ -6,13 +6,35 @@ One line per agent, written as it is created. Recording only; it limits nothing.
 
 | Date | Run | Stage | Role | Provider / model | Agent id | How it ended | Cost note |
 |---|---|---|---|---|---|---|---|
-| 2026-12-10 | 1 | setup | Opus (worker) | claude / opus (reports Opus 5.5, claude-opus-5-5), high | bed8c011-2ba1-48f8-b399-f6202d9db4bf | running | |
-| 2026-12-10 | 1 | setup | Astra (worker) | codex / gpt-6.1-sol high until the owner's model rule during S0, then gpt-6.1-terra high | cd40023f-c5c0-41bf-854b-baacb13ff228 | running | |
-| 2026-12-10 | 1 | setup | Supervisor (self) | claude / fable high for Step 1 to the start of S0; opus high from the owner's model rule on | 5e6438d1-8c25-42c2-9f57-9c63bf3f88d4 | running | |
-| 2026-12-10 | 1 | S1 | s1check (checker in Grok's seat; Astra merges) | claude / sonnet, high | 95a19645-e9e7-4295-8689-5b9ec6afaf92 | running | |
+| 2026-12-10 | 1 | setup | Opus (worker) | claude / opus (reports Opus 5.5, claude-opus-5-5), high | bed8c011-2ba1-48f8-b399-f6202d9db4bf | archived at the end of run 1 | S0 marking, S1 audit, check and three delta checks; about 7 turns |
+| 2026-12-10 | 1 | setup | Astra (worker) | codex / gpt-6.1-sol high until the owner's model rule during S0, then gpt-6.1-terra high | cd40023f-c5c0-41bf-854b-baacb13ff228 | archived at the end of run 1 | S0 marking, S1 audit, merge and two fix rounds; about 8 turns |
+| 2026-12-10 | 1 | setup | Supervisor (self) | claude / fable high for Step 1 to the start of S0; opus high from the owner's model rule on | 5e6438d1-8c25-42c2-9f57-9c63bf3f88d4 | ends the run | — |
+| 2026-12-10 | 1 | S1 | s1check (checker in Grok's seat; Astra merges) | claude / sonnet, high | 95a19645-e9e7-4295-8689-5b9ec6afaf92 | archived at the end of run 1 | key, check and three delta checks; about 5 turns |
 | 2026-12-10 | 1 | setup | Grok (worker) | grok / default | — | **not created**: "Grok is disabled. Enable it in Settings → Providers." | 0 |
 | 2026-12-10 | 1 | setup | Neon (worker) | antigravity / default | — | **not created**: "Antigravity is disabled. Enable it in Settings → Providers." | 0 |
 
 ## Scorecards
 
-_Written at the end of each run._
+### Run 1 (spec run, ended at S1 awaiting the user's choice)
+
+Agents created: **3** (Opus, Astra, s1check) against a plan of about 26 for a full spec run. The run stopped at S1, so the plan was not reached. Two more were attempted and refused by the installation (Grok, Gemini).
+
+| Stage | Agents | Fix rounds | Result |
+|---|---|---|---|
+| S0 | supervisor, Opus, Astra (separate markings) | 0 rounds; 3 corrections to RULES §5 from running and reading | closed |
+| S1 | Opus and Astra (audits), Astra (merge), Opus and s1check (checkers) | 2 rounds on Astra's merge; 1 revision of the supervisor's own section | closed |
+
+Defects that led to a change, and who caught them:
+
+| Caught by | Stage | What |
+|---|---|---|
+| Astra | S0 | The server and the tests listen on every interface (`src/server.js:41`, `test/notes.test.js:6`); led to the network namespace in RULES §5.3 |
+| Supervisor (baseline run) | S0 | npm refuses `/dev/null` as both user and global config; `ip` needs `/usr/sbin` on `PATH` |
+| Opus | S1 | RULES §5.3 example still had the old `PATH` |
+| Opus (check) | S1 | 5 SHOULD FIX, 8 NOTE on the merge: dropped test consequence (D06), a wrong fact about the source comment (D08), ambiguous probe labels, an unrecorded classification difference, the missing history line |
+| s1check (check) | S1 | 2 SHOULD FIX, 6 NOTE: the test consequence (D06, found by both), the empty-tag cases (B06, B10) |
+| Opus (delta) | S1 | 2 SHOULD FIX: header-name case is settled by HTTP (RFC 9110 §5.1); `?tags[x]=1` can match a note |
+| s1check (delta) | S1 | NOTE-grade fixes: a ruling stated in a report, ambiguous provenance, two test ranges |
+| Opus and s1check (delta 2) | S1 | 5 SHOULD FIX between them on the supervisor's own section: one-sided reading of the commit message, a wrong reason for three findings, B05's scope and qualifier, decisions hidden in the options |
+
+Nothing was caught by a goldfish, a panel or CI in this run: none ran (the run ended before S2; CI never runs in this trial).
