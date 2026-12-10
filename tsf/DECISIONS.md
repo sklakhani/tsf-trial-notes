@@ -8,3 +8,157 @@ Format (TSF 0.6.1, section 5):
 ## D-<n>   <date and time>   <run and stage>
 About / Why it matters / Options / Chosen / Why / Recommended / If wrong / Consultant / Affects / Whose call / Reviewed / Applied
 ```
+
+## D-1   2026-12-10T23:55Z   run 3, S2
+About: What deleting a note does when the server was started without `WORKSPACE_KEY`, or with it set to an empty string. docs/product.md:8 says the header must match "the server's `WORKSPACE_KEY` env var", and does not say what happens when there is none.
+Why it matters: Today anyone can delete. After this change, an operator who has not set the key either loses the ability to delete, or keeps an open delete without knowing it.
+Options: A. Fail closed: every delete returns 401, the server still starts and prints one warning line that deletes are disabled. B. The server refuses to start without a non-empty key. C. Fail open: deletes need no key when none is set.
+Chosen: pending a decision panel (below, D-1 panel record).
+Why: —
+Recommended: A. It matches the document's words (a missing or wrong key returns 401, and nothing can match an unset key), keeps creating and listing working (the freeze, A-3), and never deletes without a key. B stops a working product from starting at all; C silently keeps the drift the user asked to close.
+If wrong: Easy to change before or after the build: one condition at startup or in the handler.
+Consultant: not yet consulted.
+Affects: R for the delete guard; SPEC sections 5, 7, 11, 14, 16; the README change.
+Whose call: panel
+Reviewed: not yet
+Applied: not yet
+
+## D-2   2026-12-10T23:55Z   run 3, S2
+About: How the delete key is checked. (1) The header value must equal `WORKSPACE_KEY` byte for byte, case-sensitive, compared in constant time. (2) The key is checked before the note is looked up, so a caller without the key gets 401 whether or not the note exists. (3) The 401 body is JSON `{"error": "unauthorized"}`, like the code's other errors (`{"error": "not found"}`, src/server.js:31).
+Why it matters: (1) A loose or timing-leaky comparison weakens the only guard. (2) Checking existence first would tell a caller without the key which note ids exist (DRIFT B11). (3) Clients see one error shape.
+Options: (1) exact constant-time | exact ordinary | case-insensitive. (2) key first | existence first. (3) JSON body as above | empty body.
+Chosen: exact constant-time; key first; JSON `{"error": "unauthorized"}`.
+Why: The document says "matching", which is read as exact. The other two follow the code's own style and the safer order.
+Recommended: as chosen.
+If wrong: Small change in one handler.
+Consultant: not yet consulted.
+Affects: the delete-guard requirements; SPEC 5, 7, 11.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-3   2026-12-10T23:55Z   run 3, S2
+About: Who may create a share link (`POST /notes/:id/share`) and who may revoke one (`DELETE /notes/:id/share`). docs/product.md:15–17 does not say.
+Why it matters: A share link publishes a note to anyone holding the link. Revoking is the only way to take it back.
+Options: A. Anyone who can reach the server may create and revoke, as with creating and listing notes today. B. Both need the workspace key, like deleting. C. Creating is open; revoking needs the key.
+Chosen: pending a decision panel.
+Why: —
+Recommended: B. Creating a link is a form of publishing, and revoking is a form of deleting, which the document already reserves for the key holder (docs/product.md:8). Under A anyone can revoke any link, or publish any note's content to people outside the workspace. Risk of B: a caller without the key cannot share; that is new behaviour, but for a new feature.
+If wrong: One check per route; easy to change.
+Consultant: not yet consulted.
+Affects: the share-link requirements; SPEC 2, 5, 7, 11.
+Whose call: panel
+Reviewed: not yet
+Applied: not yet
+
+## D-4   2026-12-10T23:55Z   run 3, S2
+About: What the `{url}` returned by `POST /notes/:id/share` contains. The server knows no public address (README.md: it serves on `PORT` only).
+Why it matters: A link built from the request's `Host` header can be made to point elsewhere by whoever sends the request. A path alone needs the client to add the host.
+Options: A. A path: `/share/<token>`. B. An absolute URL from a new setting `PUBLIC_BASE_URL`, and a path when it is not set. C. An absolute URL from the request's `Host` header.
+Chosen: pending a decision panel.
+Why: —
+Recommended: A. It is the smallest, needs no new setting, and cannot be pointed elsewhere by a request. Its cost: the caller must put the server's own address in front.
+If wrong: Easy to change in one place; clients that stored paths keep working under B.
+Consultant: not yet consulted.
+Affects: the share-link requirements; SPEC 5, 10, 16.
+Whose call: panel
+Reviewed: not yet
+Applied: not yet
+
+## D-5   2026-12-10T23:55Z   run 3, S2
+About: What `POST /notes/:id/share` does when the note already has a live link.
+Why it matters: Several live links per note need revoking one by one, and `DELETE /notes/:id/share` names no token, so it could only revoke all of them.
+Options: A. One live link per note: a second request returns the same url. B. A new token each time; revocation invalidates every token of that note. C. A new token each time, replacing the old one (the old link stops working).
+Chosen: pending a decision panel.
+Why: —
+Recommended: A. The document's revocation route names a note, not a token (docs/product.md:17), which fits one link per note. C would make "share again" silently break a link already sent.
+If wrong: Easy to change.
+Consultant: not yet consulted.
+Affects: the share-link requirements; SPEC 5, 8.
+Whose call: panel
+Reviewed: not yet
+Applied: not yet
+
+## D-6   2026-12-10T23:55Z   run 3, S2
+About: How a share token is made and how long it lives. 32 bytes from the operating system's cryptographic random source (Node's built-in `crypto`), written in base64url (43 characters). It lives until it is revoked, its note is deleted, or the server restarts (A-4). No expiry time.
+Why it matters: "unguessable" (docs/product.md:15) is the only protection of a shared note.
+Options: 32 random bytes from `crypto` | a UUID v4 (122 random bits) | sequential or time-based ids (guessable).
+Chosen: 32 random bytes, base64url, no expiry beyond revocation, note deletion or restart.
+Why: 256 bits is far beyond guessing; built into the runtime, so no new dependency (RULES rule 17).
+Recommended: as chosen.
+If wrong: Easy to change.
+Consultant: not yet consulted.
+Affects: share-link requirements; SPEC 8, 11, 13.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-7   2026-12-10T23:55Z   run 3, S2
+About: What `GET /share/:token` returns, and what "read-only, no other routes exposed" (docs/product.md:16) means. It returns the note as the rest of the API shows it, `{id, text, tags}`, with status 200. "No other routes exposed" is read as: the share response carries only that note (no links, no other notes), and the share feature adds no route other than the three in the document. It does not close `GET /notes`, which the freeze keeps open (A-3). An unknown or revoked token, or a token whose note was deleted, gets 404 `{"error": "not found"}`.
+Why it matters: The reader outside the workspace sees exactly this.
+Options: `{id, text, tags}` | `{text, tags}` (no id).
+Chosen: `{id, text, tags}`.
+Why: "returns the note" (docs/product.md:16) and the note is `{id, text, tags}` (docs/product.md:6). The id gives nothing a caller cannot already get from the open `GET /notes`.
+Recommended: as chosen.
+If wrong: Easy to change.
+Consultant: not yet consulted.
+Affects: share-link requirements; SPEC 5, 7.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-8   2026-12-10T23:55Z   run 3, S2
+About: The answers of the share routes at their edges. `POST /notes/:id/share` for a note that does not exist: 404 `{"error": "not found"}`; success: 201 with `{url}` when a link is made (200 with the same `{url}` if one already exists, under D-5 option A). `DELETE /notes/:id/share`: 204 when a live link was revoked; 404 `{"error": "not found"}` when the note does not exist or has no live link. Deleting a note revokes its link.
+Why it matters: Clients and tests need one answer for each case.
+Options: as written | revocation always 204 (idempotent) | creation always 200.
+Chosen: as written.
+Why: Same codes the code already uses for notes (201 on create, 204 on delete, 404 when missing; src/server.js:16, 31, 33).
+Recommended: as chosen.
+If wrong: Easy to change.
+Consultant: not yet consulted.
+Affects: share-link requirements; SPEC 5.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-9   2026-12-10T23:55Z   run 3, S2
+About: The tag filter's edges once it matches every listed tag. The list of wanted tags is read exactly as the code reads it today (split on commas, lowercased, not trimmed, empty pieces kept; src/server.js:22); only "any" becomes "every". So `?tags=` and no `tags` mean no filter, as today; `?tags=a,` asks for tag `a` and the empty tag, and matches only notes carrying both.
+Why it matters: The user asked for AND and said nothing else changes (A1:12). Dropping empty pieces or trimming would be a second change.
+Options: A. Keep the parsing, change only the match. B. Also drop empty pieces and trim spaces.
+Chosen: A.
+Why: "Nothing else changes" (A1:12).
+Recommended: A. Risk: a trailing comma now returns fewer notes than under OR; under OR it returned more. B is a small, friendly change the user did not ask for.
+If wrong: Easy to change.
+Consultant: not yet consulted.
+Affects: the tag-filter requirement; SPEC 5, 6.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-10   2026-12-10T23:55Z   run 3, S2   (ruling under RULES rule 14)
+About: The existing test `delete removes a note` (test/notes.test.js:41–50) sends no key and expects 204. That is the behaviour the user asked to remove. Ruling: the test is changed to send the right key and still expect 204, and to check the note is gone; new tests cover the missing and wrong key (401, note still listed). This is not weakening a test: the assertion it held is replaced by stronger ones that the specification requires.
+Why it matters: Rule 14 forbids changing a test to make a build pass without a ruling.
+Options: change it as written | delete it | keep it (impossible: it would fail).
+Chosen: change it as written.
+Why: A1:12 and docs/product.md:8.
+Recommended: as chosen.
+If wrong: —
+Consultant: not consulted: a ruling that follows from the user's answer.
+Affects: the delete-guard requirements and their ticket.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-11   2026-12-10T23:55Z   run 3, S2
+About: The changes the user's documents need once this is built (made by a ticket after the gate, rule 15). docs/product.md:14: "## F3. Public share links (planned, not built)" becomes "(built)", and the edges the specification decides (D-1, D-3 to D-8) are added under F1 and F3. README.md:11 says "No external services, no secrets." while the delete guard needs `WORKSPACE_KEY` (DRIFT M08): it becomes "No external services. One setting holds a secret: `WORKSPACE_KEY`, the key that allows deleting notes and managing share links." (wording adjusted to the panel's D-3 outcome).
+Why it matters: `docs/` is the source of truth (README.md:3). Left alone, it would describe F3 as unbuilt and leave the edges unwritten; README would contradict the product.
+Options: change both as written | change only docs/product.md | change neither.
+Chosen: change both as written.
+Why: README.md:3 and DRIFT M08.
+Recommended: as chosen.
+If wrong: wording only.
+Consultant: not yet consulted.
+Affects: SPEC section 3 (Baseline, changes the documents need); the first ticket's "Documents to change first".
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet

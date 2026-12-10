@@ -28,4 +28,46 @@ Consultant: not consulted: the consultant is first called after the intent is se
 Affects: the whole specification (every stage S2–S10 runs under this choice); DRIFT rows D06, D08, D10–D12, M08 (README "no secrets"); B14 (no authentication on reading or creating notes) becomes a scope question under any option.
 Whose call: user (scope: what is in and out, and anything that removes what the product does today).
 Reviewed: 2026-12-10T23:10Z, run 2 (review): chosen — **options 1 and 3 together**, the recommended option. The user's words, received through the agent channel as an operator message: "A-1: the recommended choice, options 1 and 3 together, in the wording of A-1 in tsf/ASSUMPTIONS.md. Make the code match docs/product.md: deleting a note needs the X-Workspace-Key header and returns 401 without it or with a wrong one; the tag filter matches notes that carry every listed tag. And build F3, the public share links. Nothing else changes: the other behaviours stay as the code has them for now, and the specification will decide the details I have not." (Also recorded in `tsf/source/2026-12-10-run2-A1-answer.md`.)
-Applied: not yet (the next spec run carries on from S2 under this choice)
+Applied: being applied in run 3 (spec run from S2); the specification's first revision, r1, is built under it
+
+## A-2   2026-12-10T23:50Z   run 3, S2
+About: Who notely is for. The input names no person or customer. It says "A tiny notes SaaS" (README.md:3) and "Notely stores short notes for one workspace" (docs/product.md:3).
+Why it matters: The roles in the specification (section 2), and so who may do what (section 7), follow from it.
+Options: 1. Three kinds of caller: anyone who can reach the server (creates and lists notes, as today); the operator, who runs the server and holds `WORKSPACE_KEY`, the only one who may delete; and a reader outside the workspace, who holds a share link and nothing else. 2. A named customer group with accounts (not in the input).
+Chosen: Option 1.
+Why: It is all the input implies. One workspace (docs/product.md:3), one key (docs/product.md:8), "Public share links" (docs/product.md:14). No document or code mentions accounts or sign-in (tsf/spec/DRIFT.md:195), and the user froze everything outside the three changes (tsf/source/2026-12-10-run2-A1-answer.md:12).
+Recommended: Option 1. If the people you mean are more specific, saying so changes only the wording of sections 1 and 2, unless it brings accounts, which would be a new scope.
+If wrong: Nothing is built yet. A different audience mostly changes wording. Accounts would be a new cycle.
+Consultant: not yet consulted (S2 consultant follows).
+Affects: SPEC sections 1, 2, 7; R-roles; every requirement naming a caller.
+Whose call: user (a fact only the user has: who the product is for)
+Reviewed: not yet
+Applied: not yet
+
+## A-3   2026-12-10T23:50Z   run 3, S2
+About: How far "Nothing else changes" reaches. The user said: "Nothing else changes: the other behaviours stay as the code has them for now, and the specification will decide the details I have not." (tsf/source/2026-12-10-run2-A1-answer.md:12). The specification reads that as a freeze: everything the code does today that the three changes do not need to touch stays as it is. That includes three known weaknesses the audit found: a malformed `tags` value returns a 500 page with server paths and stack frames (DRIFT B05); creating and listing notes need no key, so anyone who reaches the server can read every note (DRIFT B14); and responses carry `X-Powered-By: Express` (DRIFT B13).
+Why it matters: Share links add a public way in. The freeze keeps those weaknesses as they are. Fixing them would be new scope.
+Options: 1. Freeze as said: those behaviours stay, recorded as risks and listed as Later. 2. Also fix B05 (return 400 for a malformed `tags`, without the stack): one small Should requirement. 3. Also put the key on creating and listing notes: a large change to how the product is used.
+Chosen: Option 1.
+Why: It is the user's explicit word ("Nothing else changes", A1:12). Silence never specifies a removal, and the factory does not widen scope on its own.
+Recommended: Option 1, with B05 offered as the first Later item. Risk of option 1: a malformed request keeps showing server paths, which matters more once the server is reachable by people holding share links. Risk of option 2: a small change beyond what you asked for. Risk of option 3: it breaks every client that creates or lists notes today.
+If wrong: Easy to undo either way before the build. After it, B05 is a one-ticket fix.
+Consultant: not yet consulted.
+Affects: SPEC sections 4 (scope: Later), 14 (risks); DRIFT rows B05, B13, B14, B01–B18 generally.
+Whose call: user (scope)
+Reviewed: not yet
+Applied: not yet
+
+## A-4   2026-12-10T23:50Z   run 3, S2
+About: Where share links live. Notes are kept in memory and lost on restart (README.md:11: "No database: in-memory store, resets on restart."). The specification assumes share links are kept the same way, and lost on restart with the notes.
+Why it matters: A share link sent to someone stops working after any restart. That is already true of the note it points to.
+Options: 1. In memory, lost on restart. 2. A store that survives restarts (a database: new scope, and README says there is none).
+Chosen: Option 1.
+Why: README.md:11, and the freeze (A-3).
+Recommended: Option 1.
+If wrong: Persistence would be a new cycle (a database for notes as well).
+Consultant: not yet consulted.
+Affects: SPEC sections 8, 14; the share-link requirements.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
