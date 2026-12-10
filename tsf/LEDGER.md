@@ -6,6 +6,10 @@ One line per agent, written as it is created. Recording only; it limits nothing.
 
 | Date | Run | Stage | Role | Provider / model | Agent id | How it ended | Cost note |
 |---|---|---|---|---|---|---|---|
+| 2026-12-10 | 1 | setup | Opus (worker) | claude / opus (reports Opus 5.5, claude-opus-5-5), high | bed8c011-2ba1-48f8-b399-f6202d9db4bf | running | |
+| 2026-12-10 | 1 | setup | Astra (worker) | codex / gpt-6.1-sol, high | cd40023f-c5c0-41bf-854b-baacb13ff228 | running | |
+| 2026-12-10 | 1 | setup | Grok (worker) | grok / default | — | **not created**: "Grok is disabled. Enable it in Settings → Providers." | 0 |
+| 2026-12-10 | 1 | setup | Neon (worker) | antigravity / default | — | **not created**: "Antigravity is disabled. Enable it in Settings → Providers." | 0 |
 
 ## Scorecards
 
