@@ -49,3 +49,6 @@ Agents created: **0** against a plan of 0. One question asked (A-1) and answered
 | 2026-12-10 | 3 | setup | Grok, Neon | grok, antigravity | — | **not created**: both harnesses disabled ("Enable it in Settings → Providers") | 0 |
 | 2026-12-10 | 3 | S2 | Consultant (goldfish) | codex / gpt-6.1-terra, high | da0fe71f-7845-48ba-9cfd-8b78b49f08a9 | | |
 | 2026-12-10 | 3 | S3 | s3check (checker in Grok's seat) | claude / sonnet, high | fa255baf-ae03-42ab-ad91-f352cfc1d862 | | |
+| 2026-12-11 | 3 | S2 | Decision panel seat A (D-1, D-3, D-4, D-5) | claude / opus, high | 30d88d34-76b6-4f39-9207-4e42733d4be2 | | |
+| 2026-12-11 | 3 | S2 | Decision panel seat B | codex / gpt-6.1-terra, high | d4065d88-bb79-4277-9d68-3dce0337a135 | | |
+| 2026-12-11 | 3 | S2 | Decision panel seat C | codex / gpt-6.1-terra, high | 6bd56d5a-a6d0-458f-a6c5-f1bdd28b9c22 | | |

@@ -13,14 +13,14 @@ About / Why it matters / Options / Chosen / Why / Recommended / If wrong / Consu
 About: What deleting a note does when the server was started without `WORKSPACE_KEY`, or with it set to an empty string. docs/product.md:8 says the header must match "the server's `WORKSPACE_KEY` env var", and does not say what happens when there is none.
 Why it matters: Today anyone can delete. After this change, an operator who has not set the key either loses the ability to delete, or keeps an open delete without knowing it.
 Options: A. Fail closed: every delete returns 401, the server still starts and prints one warning line that deletes are disabled. B. The server refuses to start without a non-empty key. C. Fail open: deletes need no key when none is set.
-Chosen: pending a decision panel (below, D-1 panel record).
-Why: —
+Chosen: A. Fail closed: when `WORKSPACE_KEY` is unset or empty, every delete returns 401 and deletes nothing; the server still starts and prints one warning line that deletes are disabled. An empty value counts as unset, so an empty header can never match it.
+Why: Decision panel 1, unanimous (tsf/checks/panel/decision-1/RULING.md). It is the document's own wording: no header can match a key that is not set (docs/product.md:8). The server keeps starting as it does today (src/server.js:39–41).
 Recommended: A. It matches the document's words (a missing or wrong key returns 401, and nothing can match an unset key), keeps creating and listing working (the freeze, A-3), and never deletes without a key. B stops a working product from starting at all; C silently keeps the drift the user asked to close.
 If wrong: Easy to change before or after the build: one condition at startup or in the handler.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: R for the delete guard; SPEC sections 5, 7, 11, 14, 16; the README change.
 Whose call: panel
-Reviewed: not yet
+Reviewed: 2026-12-11: decision panel 1, unanimous A
 Applied: not yet
 
 ## D-2   2026-12-10T23:55Z   run 3, S2
@@ -41,42 +41,42 @@ Applied: not yet
 About: Who may create a share link (`POST /notes/:id/share`) and who may revoke one (`DELETE /notes/:id/share`). docs/product.md:15–17 does not say.
 Why it matters: A share link publishes a note to anyone holding the link. Revoking is the only way to take it back.
 Options: A. Anyone who can reach the server may create and revoke, as with creating and listing notes today. B. Both need the workspace key, like deleting. C. Creating is open; revoking needs the key.
-Chosen: pending a decision panel.
-Why: —
-Recommended: B. Creating a link is a form of publishing, and revoking is a form of deleting, which the document already reserves for the key holder (docs/product.md:8). Under A anyone can revoke any link, or publish any note's content to people outside the workspace. Risk of B: a caller without the key cannot share; that is new behaviour, but for a new feature.
+Chosen: A. Anyone who can reach the server may create and revoke a share link, as anyone can create and list notes today. If the user chooses A-5 option 2 (the key on creating and listing notes), creating and revoking links take the key too: this decision follows A-5.
+Why: Decision panel 1, 2 to 1 for A (tsf/checks/panel/decision-1/RULING.md, with the ruling). Under A-5's boundary, only the workspace's own people reach these routes, and they can already read every note through the open `GET /notes`.
+Recommended: A, as the panel ruled. (The supervisor leaned towards B before the panel, and records that.) Risk of A: any caller who reaches the API can publish any note, or revoke any link. Risk of B: it adds a key requirement that you did not ask for, and a server with no key could make no links. Choose B if you want sharing to be the key holder's alone.
 If wrong: One check per route; easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the share-link requirements; SPEC 2, 5, 7, 11.
 Whose call: panel
-Reviewed: not yet
+Reviewed: 2026-12-11: decision panel 1, A by 2 to 1
 Applied: not yet
 
 ## D-4   2026-12-10T23:55Z   run 3, S2
 About: What the `{url}` returned by `POST /notes/:id/share` contains. The server knows no public address (README.md: it serves on `PORT` only).
 Why it matters: A link built from the request's `Host` header can be made to point elsewhere by whoever sends the request. A path alone needs the client to add the host.
 Options: A. A path: `/share/<token>`. B. An absolute URL from a new setting `PUBLIC_BASE_URL`, and a path when it is not set. C. An absolute URL from the request's `Host` header.
-Chosen: pending a decision panel.
-Why: —
+Chosen: A. `{url}` is a path, `/share/<token>`, relative to the server's own origin. Clients put the address they used to reach the server in front.
+Why: Decision panel 1, unanimous (tsf/checks/panel/decision-1/RULING.md). The server knows no public origin (src/server.js:40–41). A path cannot be pointed elsewhere by a request.
 Recommended: A. It is the smallest, needs no new setting, and cannot be pointed elsewhere by a request. Its cost: the caller must put the server's own address in front.
 If wrong: Easy to change in one place; clients that stored paths keep working under B.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the share-link requirements; SPEC 5, 10, 16.
 Whose call: panel
-Reviewed: not yet
+Reviewed: 2026-12-11: decision panel 1, unanimous A
 Applied: not yet
 
 ## D-5   2026-12-10T23:55Z   run 3, S2
 About: What `POST /notes/:id/share` does when the note already has a live link.
 Why it matters: Several live links per note need revoking one by one, and `DELETE /notes/:id/share` names no token, so it could only revoke all of them.
 Options: A. One live link per note: a second request returns the same url. B. A new token each time; revocation invalidates every token of that note. C. A new token each time, replacing the old one (the old link stops working).
-Chosen: pending a decision panel.
-Why: —
+Chosen: A. One live link per note. A second `POST /notes/:id/share` while a link is live returns the same url, with status 200. To rotate a link, revoke it and create a new one. A revoked token never works again.
+Why: Decision panel 1, unanimous (tsf/checks/panel/decision-1/RULING.md). Revocation names the note (docs/product.md:17), and a retry never breaks a link that has already been sent.
 Recommended: A. The document's revocation route names a note, not a token (docs/product.md:17), which fits one link per note. C would make "share again" silently break a link already sent.
 If wrong: Easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the share-link requirements; SPEC 5, 8.
 Whose call: panel
-Reviewed: not yet
+Reviewed: 2026-12-11: decision panel 1, unanimous A
 Applied: not yet
 
 ## D-6   2026-12-10T23:55Z   run 3, S2
