@@ -74,6 +74,49 @@ Real values for this repo:
 
 ## 5. Commands of the repo, the clean environment, databases
 
-Filled in by S0 of run 1 (see `tsf/STAGE-LOG.md` for the commit of the vetting). Until S0 closes, **nothing from the repo runs.**
+Filled in by S0 of run 1. Vetted at product commit `6483897296073e80c839399b5d5ac68f472f01cb` (the product files of `main`) by the supervisor, Opus and Astra separately (`tsf/checks/S0/{supervisor,opus,astra}/commands.md`). All three marks agree. A command not in this table, or a command whose defining files (`package.json`, `package-lock.json`, `.github/workflows/ci.yml`, any new script, Makefile, Dockerfile or hook configuration) have changed since the commit above, is not vetted: stop and ask the supervisor.
 
-_To be filled in by S0._
+### 5.1 The commands
+
+| Command, exactly | Mark | Conditions |
+|---|---|---|
+| `npm ci --ignore-scripts --no-audit --no-fund --no-update-notifier` | **SAFE** | Clean environment (5.2), **outside** the network namespace (it needs `registry.npmjs.org`, read-only, no login). From the worktree top. No `.npmrc` in the worktree. Only a `node_modules/` the factory created may be removed by it. |
+| `npm ci` (bare, or any form without `--ignore-scripts` and `--no-audit`) | **NEVER RUN** | Install scripts would be on (rule 6); audit submits to a live service. |
+| `node --test` (or `npm test --ignore-scripts`) | **SAFE** | After the install above. Clean environment, **inside the network namespace** (5.3). From the worktree top only (with no arguments it scans the tree below the current directory). The tests listen on port 0 (OS-chosen) and call `127.0.0.1`. |
+| `node src/server.js` (or `npm start --ignore-scripts`) | **SAFE** | After the install. Clean environment **inside the network namespace** (5.3), with `PORT` set to digits only (the port assigned to the agent). In the background; stopped when done. The server listens on all interfaces (no host in `listen`, `src/server.js:41`), which is why it runs only in the namespace. |
+| CI workflow `check` (`actions/checkout@v4`, `actions/setup-node@v4`) | **NEVER RUN** | GitHub-hosted steps that call live services and use the runner's token. Not run locally; not triggered (no pull request in this trial). |
+
+No other command is defined by the repo: no lifecycle script, Makefile, Dockerfile, migration, deploy, publish or hook installer exists at the vetted commit. The lockfile has 68 packages, all from `registry.npmjs.org`, none with an install script (`hasInstallScript` absent; Opus checked all 68 tarballs' integrity and `package.json`). Licences: MIT 65, ISC 2, BSD-3-Clause 1.
+
+### 5.2 The clean environment
+
+Start from an empty environment (`env -i`) and pass exactly these:
+
+| Variable | Value |
+|---|---|
+| `HOME` | a new empty folder for that worktree, outside the repo (`/root/work/tsf-wt/home/<worktree name>`) |
+| `PATH` | `/usr/bin:/bin` (node v22.24.0 and npm 10.9.9 are at `/usr/bin`) |
+| `LANG` | `C.UTF-8` |
+| `TMPDIR` | `<HOME>/tmp` (created with the folder) |
+| `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_0`, `GIT_CONFIG_VALUE_0`, `GIT_CONFIG_KEY_1`, `GIT_CONFIG_VALUE_1` | as section 3 (hooks off, fsmonitor off) |
+| `npm_config_userconfig`, `npm_config_globalconfig` | `/dev/null` (no user or global npm configuration, so no registry login) |
+| `npm_config_registry` | `https://registry.npmjs.org/` |
+| `PORT` | only for the server: the agent's assigned port, digits only |
+| `WORKSPACE_KEY` | only once a ticket implements it: a throwaway value `tsf-local-<worktree name>`, never a real key |
+
+Nothing else: never `NODE_OPTIONS`, `NODE_PATH`, `NODE_ENV`, `DEBUG*`, proxies, other `npm_config_*`, tokens or keys. No environment file exists or is needed; the values above are the "generated environment file".
+
+### 5.3 The network namespace
+
+The app and the tests run in a fresh network namespace that has only loopback, so nothing they open is reachable from outside this machine and they can reach nothing outside it. The supervisor tested on this machine that it can be made (`unshare -n`, loopback up, as root). The exact form, from the worktree top:
+
+```
+env -i HOME=... PATH=/usr/bin:/bin LANG=C.UTF-8 TMPDIR=... GIT_CONFIG_COUNT=2 ... \
+  unshare -n sh -c 'ip link set lo up && node --test'
+```
+
+(and `... sh -c 'ip link set lo up && PORT=<n> node src/server.js'` for the server, with whatever exercises it running inside the same `sh -c`). A browser outside the namespace cannot reach a server inside it: an acceptance walk that needs one is arranged by the supervisor.
+
+### 5.4 Databases
+
+None. The product keeps notes in memory (`src/server.js:6-7`; README "No database: in-memory store, resets on restart"). A fresh process is the throwaway store. If a later cycle adds a database, this section says how one is made.
