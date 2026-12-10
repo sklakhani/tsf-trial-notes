@@ -5,3 +5,4 @@ Lines are spelled exactly as section 12 of TSF 0.6.1 says. Only these lines carr
 CYCLE 1 STARTED: 2026-12-10
 RUN 1 STARTED: spec  2026-12-10T22:10:20Z  5e6438d1-8c25-42c2-9f57-9c63bf3f88d4  TSF 0.6.1
 INPUT READ: 6483897296073e80c839399b5d5ac68f472f01cb; issues and comments up to 2026-12-10T22:10:20Z (not read: gh unavailable, user override; the user states there are none)
+STAGE S0 CLOSED: d6067e51fc96365a865e7e01d1fb60956875219b
