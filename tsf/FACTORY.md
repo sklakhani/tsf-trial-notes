@@ -41,6 +41,10 @@ Accepted by the user on 2026-12-10, in the operator message quoted below:
 
 Other item-7 risks: none found.
 
+Accepted by the user on 2026-12-10, in run 2 (operator message through the agent channel, quoted in full under "Run 2" below):
+
+3. **A second Traycer task with content**, "Traycer Software Factory Setup" (`4e03844f-51fc-4df2-9c48-1848ee41f90f`): "Item 7, the second Traycer task "Traycer Software Factory Setup" (4e03844f): accept. It is run 1 of this same factory, started headlessly by me, and nothing in it is running. Record the acceptance word for word in tsf/FACTORY.md under the risks accepted."
+
 ## Deviation from the instructions: gh unavailable (user override)
 
 Item 2 of Step 1 failed and the instructions give it no "accept". The user overrode it for this trial. The message reached the supervisor through the Traycer agent channel (sender shown as the supervisor's own agent id, since the run was started headlessly and the user has no other channel), on 2026-12-10, after the supervisor's `ACTION NEEDED:` on item 2. It is recorded word for word:
@@ -98,3 +102,40 @@ An estimate, not a limit. Providers answering: Claude (harness `claude`) and GPT
 - Records pull request: none (user override, point 3). Compare link for the records branch: https://github.com/sklakhani/tsf-trial-notes/compare/main...tsf/records
 - Run 1 ended at S1, awaiting the user's choice on A-1 (`tsf/ASSUMPTIONS.md`), with the drift report `tsf/spec/DRIFT.md`.
 - Agent worktrees removed; their local branches `tsf/w/1-*` are kept (never pushed). The records worktree `/root/work/tsf-wt/records` stays for the next run.
+
+## Run 2 (review run: the one question A-1)
+
+- Supervisor: `8058822a-27f3-44c9-94d5-9ca4d880e342`, claude `opus` high, in Traycer task `aef4d7ec-32ec-477d-af23-04d2ed9dda96` ("TSF trial run 2"). Empty hooks directory: `/tmp/tmp.tBpPs10Kw0`.
+- Kind of run: the last spec run ended awaiting the user's choice and A-1 is `Reviewed: not yet`, so this is the review run of section 5 that shows the drift report, asks A-1 as `REVIEW 1 of 1:`, records the answer and ends. Nothing is applied, no verdict, no gate.
+
+### Setup table, run 2 (2026-12-10)
+
+| # | Item | Result |
+|---|---|---|
+| 1 | One folder | OK. `/root/work/tsf-trial-notes`, the only attached workspace, on `main`, clean, 0 ahead / 0 behind. |
+| 2 | GitHub | FAILED as in run 1 (`gh auth status` → not logged in). The run-1 override stands; the user confirmed it for this run (below). git 2.43.0. |
+| 3 | The repo | OK from git alone: `origin` = `git@github.com:sklakhani/tsf-trial-notes.git`, no `pushurl`, redirect check prints nothing and exits 1, fetch succeeds. `main` at `6483897`, `tsf/records` at `0793423`, local equal to pushed. Not a fork, default `main`: the user's word from run 1. |
+| 4 | The repo's rules | OK. Tree unchanged since run 1; no rule or notice files; no closed directories; `extensions.worktreeConfig` not needed. |
+| 5 | Scope | OK. Notes SaaS web application. |
+| 6 | What the factory's changes would set off | Unchanged: `.github` tree `c5a3717872867271a728709e5e062fbcfe55d2b8`, one workflow on `pull_request` only, `ubuntu-latest`, `contents: read`, no secrets. Pushes to `tsf/` start nothing; no pull requests are opened (override). Deployments, webhooks, apps: the user's word from run 1, not read. |
+| 7 | Where the factory is running | One SSH key via `core.sshCommand`, greeting `sklakhani/tsf-trial-notes` (a repository key); agent holds no identities; no credential helper or saved password; no cloud, hosting, registrar, payment or registry login by name; no other checkouts; one host. **New risk:** a second Traycer task, "Traycer Software Factory Setup" (`4e03844f`) — accepted (risk 3 above). |
+
+### The user's message in run 2, word for word
+
+Received 2026-12-10 through the agent channel (sender shown as this supervisor's own agent id, as in run 1), after the supervisor's `ACTION NEEDED:`:
+
+> OPERATOR MESSAGE. I am the user for this run, as in run 1.
+>
+> 1. Item 7, the second Traycer task "Traycer Software Factory Setup" (4e03844f): accept. It is run 1 of this same factory, started headlessly by me, and nothing in it is running. Record the acceptance word for word in tsf/FACTORY.md under the risks accepted.
+> 2. Item 2: yes, the run-1 override stands for this run exactly as recorded: no gh calls, no pull requests, issues and comments not read. The owner's model rule from run 1 also stands: no agent above Opus, GPT on gpt-6.1-terra; that is recorded in tsf/FACTORY.md too.
+>
+> Continue.
+
+### Agent plan, run 2
+
+| Stage / use | Agents | Provider and model |
+|---|---|---|
+| The one review question (A-1) | 0 | — (the supervisor asks; nothing is drafted, checked or applied) |
+| **Total** | **0** | |
+
+**Step 3 item 3 (proving the models) not done in this run, by the supervisor's decision.** This run creates no agent and nothing in it depends on one; Claude and Codex were proved earlier today in run 1 (ledger). The next spec run proves them again in its own Step 3 before it creates anyone. Recorded here as a departure from the letter of Step 3.

@@ -12,6 +12,7 @@ One line per agent, written as it is created. Recording only; it limits nothing.
 | 2026-12-10 | 1 | S1 | s1check (checker in Grok's seat; Astra merges) | claude / sonnet, high | 95a19645-e9e7-4295-8689-5b9ec6afaf92 | archived at the end of run 1 | key, check and three delta checks; about 5 turns |
 | 2026-12-10 | 1 | setup | Grok (worker) | grok / default | — | **not created**: "Grok is disabled. Enable it in Settings → Providers." | 0 |
 | 2026-12-10 | 1 | setup | Neon (worker) | antigravity / default | — | **not created**: "Antigravity is disabled. Enable it in Settings → Providers." | 0 |
+| 2026-12-10 | 2 | setup | Supervisor (self) | claude / opus, high | 8058822a-27f3-44c9-94d5-9ca4d880e342 | ends the run | — |
 
 ## Scorecards
 

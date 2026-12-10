@@ -9,3 +9,5 @@ STAGE S0 CLOSED: d6067e51fc96365a865e7e01d1fb60956875219b
 STAGE S1 CLOSED: 5fe4bd91f7cdd37d5a352500828d8fd418339844
 RECORDS PULL REQUEST: none
 RUN 1 FINISHED: spec, awaiting the user's choice  2026-12-10T22:49:00Z  3 against 26
+RUN 2 STARTED: review  2026-12-10T23:04:13Z  8058822a-27f3-44c9-94d5-9ca4d880e342  TSF 0.6.1
+INPUT READ: 6483897296073e80c839399b5d5ac68f472f01cb; issues and comments up to 2026-12-10T23:04:13Z (not read: gh unavailable, user override confirmed for run 2)
