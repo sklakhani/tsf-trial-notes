@@ -112,7 +112,7 @@ Nothing else: never `NODE_OPTIONS`, `NODE_PATH`, `NODE_ENV`, `DEBUG*`, proxies, 
 The app and the tests run in a fresh network namespace that has only loopback, so nothing they open is reachable from outside this machine and they can reach nothing outside it. The supervisor tested on this machine that it can be made (`unshare -n`, loopback up, as root). The exact form, from the worktree top:
 
 ```
-env -i HOME=... PATH=/usr/bin:/bin LANG=C.UTF-8 TMPDIR=... GIT_CONFIG_COUNT=2 ... \
+env -i HOME=... PATH=/usr/bin:/bin:/usr/sbin LANG=C.UTF-8 TMPDIR=... GIT_CONFIG_COUNT=2 ... \
   unshare -n sh -c 'ip link set lo up && node --test'
 ```
 
