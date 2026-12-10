@@ -38,7 +38,7 @@ Chosen: Option 1.
 Why: It is all the input implies. One workspace (docs/product.md:3), one key (docs/product.md:8), "Public share links" (docs/product.md:14). No document or code mentions accounts or sign-in (tsf/spec/DRIFT.md:195), and the user froze everything outside the three changes (tsf/source/2026-12-10-run2-A1-answer.md:12).
 Recommended: Option 1. If the people you mean are more specific, saying so changes only the wording of sections 1 and 2, unless it brings accounts, which would be a new scope.
 If wrong: Nothing is built yet. A different audience mostly changes wording. Accounts would be a new cycle.
-Consultant: not yet consulted (S2 consultant follows).
+Consultant: not raised by the S2 consultant.
 Affects: SPEC sections 1, 2, 7; R-roles; every requirement naming a caller.
 Whose call: user (a fact only the user has: who the product is for)
 Reviewed: not yet
@@ -52,7 +52,7 @@ Chosen: Option 1.
 Why: It is the user's explicit word ("Nothing else changes", A1:12). Silence never specifies a removal, and the factory does not widen scope on its own.
 Recommended: Option 1, with B05 offered as the first Later item. Risk of option 1: a malformed request keeps showing server paths, which matters more once the server is reachable by people holding share links. Risk of option 2: a small change beyond what you asked for. Risk of option 3: it breaks every client that creates or lists notes today.
 If wrong: Easy to undo either way before the build. After it, B05 is a one-ticket fix.
-Consultant: not yet consulted.
+Consultant: agreed these must be stated as accepted limitations or put to you (tsf/checks/consultant/S2-report.md, the sixth finding), and added a further one: the store has no size limit and `GET /notes` returns everything.
 Affects: SPEC sections 4 (scope: Later), 14 (risks); DRIFT rows B05, B13, B14, B01–B18 generally.
 Whose call: user (scope)
 Reviewed: not yet
@@ -62,12 +62,26 @@ Applied: not yet
 About: Where share links live. Notes are kept in memory and lost on restart (README.md:11: "No database: in-memory store, resets on restart."). The specification assumes share links are kept the same way, and lost on restart with the notes.
 Why it matters: A share link sent to someone stops working after any restart. That is already true of the note it points to.
 Options: 1. In memory, lost on restart. 2. A store that survives restarts (a database: new scope, and README says there is none).
-Chosen: Option 1.
-Why: README.md:11, and the freeze (A-3).
+Chosen: Option 1. Tokens live in the same process memory as the notes and die with it; deleting a note revokes its link (D-8). So a token can never reach a different note, even though note ids start again at 1 after a restart (DRIFT B09). One server process only: a second process would have its own notes and links (a stated limit).
+Why: README.md:11, and the freeze (A-3). The S2 consultant asked for the restart and id-reuse case to be explicit (tsf/checks/consultant/S2-report.md).
 Recommended: Option 1.
 If wrong: Persistence would be a new cycle (a database for notes as well).
-Consultant: not yet consulted.
-Affects: SPEC sections 8, 14; the share-link requirements.
+Consultant: raised the restart, id reuse and multi-process cases; included above.
+Affects: SPEC sections 8, 12, 14; the share-link requirements.
 Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## A-5   2026-12-11T00:10Z   run 3, S2   — URGENT
+About: Who can reach the server, now that it will hand out public links. Today anyone who can reach the server can list every note (`GET /notes` needs no key; DRIFT B14), and the user asked that this stay as it is (A-3). A share link only means something if the people it is sent to cannot also call `GET /notes`. The specification assumes the operator puts the server where only the workspace's own people reach it, and exposes to the public only `GET /share/<token>` (for example through a reverse proxy that forwards that one path). The factory does not build or configure any of that: it is a written step for the operator.
+Why it matters: Without that boundary, sending someone a share link to one note gives them the address of a server from which they can read every note. The token would protect nothing.
+Options: 1. Keep the API as it is (the freeze) and require the boundary: only `GET /share/<token>` reachable from outside; the specification states the limit plainly and gives the operator the steps. 2. Put the workspace key on listing and creating notes too, so the token is the only thing an outsider can use: protects the notes in the code itself, but changes how every current client creates and lists notes (beyond "Nothing else changes"). 3. Accept that everything on the server is public to whoever reaches it, and share links are a convenience, not a protection.
+Chosen: Option 1.
+Why: It respects the user's freeze (tsf/source/2026-12-10-run2-A1-answer.md:12) and the S2 consultant recommended it "for the stated scope, contingent on an actual enforceable boundary" (tsf/checks/consultant/S2-report.md). Where the server runs is a fact only the user has.
+Recommended: Option 1, if the server is (or will be) behind something you control. Option 2 if it is or will be directly on the internet: then option 1's protection does not exist, and option 2 is the only one the code can enforce. Risk of 1: security rests on configuration outside this repo, which the factory cannot check. Risk of 2: every client must start sending the key to create or list. Risk of 3: any share link exposes the whole workspace.
+If wrong: Before the build, choosing 2 adds two requirements and changes the existing tests for creating and listing. After the build, 2 is one more ticket.
+Consultant: raised it as a Blocker and proposed options 1 and 2 (tsf/checks/consultant/S2-report.md).
+Affects: SPEC sections 2, 4, 7, 11, 12, 14, 16 (what only the user can do); every share-link requirement; DRIFT B14, B15.
+Whose call: user (scope, and a fact only the user has: where the server runs)
 Reviewed: not yet
 Applied: not yet

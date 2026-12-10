@@ -47,3 +47,5 @@ Agents created: **0** against a plan of 0. One question asked (A-1) and answered
 | 2026-12-10 | 3 | setup | Opus (worker) | claude / opus, high | 16084fc1-5cd3-4980-86f4-a125ab11dbd8 | | |
 | 2026-12-10 | 3 | setup | Astra (worker) | codex / gpt-6.1-terra, high | 75fbd3ee-df15-4e0b-b6f3-b74be24fcd1a | | |
 | 2026-12-10 | 3 | setup | Grok, Neon | grok, antigravity | — | **not created**: both harnesses disabled ("Enable it in Settings → Providers") | 0 |
+| 2026-12-10 | 3 | S2 | Consultant (goldfish) | codex / gpt-6.1-terra, high | da0fe71f-7845-48ba-9cfd-8b78b49f08a9 | | |
+| 2026-12-10 | 3 | S3 | s3check (checker in Grok's seat) | claude / sonnet, high | fa255baf-ae03-42ab-ad91-f352cfc1d862 | | |

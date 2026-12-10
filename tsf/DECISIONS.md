@@ -17,7 +17,7 @@ Chosen: pending a decision panel (below, D-1 panel record).
 Why: —
 Recommended: A. It matches the document's words (a missing or wrong key returns 401, and nothing can match an unset key), keeps creating and listing working (the freeze, A-3), and never deletes without a key. B stops a working product from starting at all; C silently keeps the drift the user asked to close.
 If wrong: Easy to change before or after the build: one condition at startup or in the handler.
-Consultant: not yet consulted.
+Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: R for the delete guard; SPEC sections 5, 7, 11, 14, 16; the README change.
 Whose call: panel
 Reviewed: not yet
@@ -27,11 +27,11 @@ Applied: not yet
 About: How the delete key is checked. (1) The header value must equal `WORKSPACE_KEY` byte for byte, case-sensitive, compared in constant time. (2) The key is checked before the note is looked up, so a caller without the key gets 401 whether or not the note exists. (3) The 401 body is JSON `{"error": "unauthorized"}`, like the code's other errors (`{"error": "not found"}`, src/server.js:31).
 Why it matters: (1) A loose or timing-leaky comparison weakens the only guard. (2) Checking existence first would tell a caller without the key which note ids exist (DRIFT B11). (3) Clients see one error shape.
 Options: (1) exact constant-time | exact ordinary | case-insensitive. (2) key first | existence first. (3) JSON body as above | empty body.
-Chosen: exact constant-time; key first; JSON `{"error": "unauthorized"}`.
+Chosen: exact constant-time; key first; JSON `{"error": "unauthorized"}`. A request carrying the header twice does not match (Node joins repeated headers into one value; to be confirmed in S3). Rotation: change the setting and restart the server.
 Why: The document says "matching", which is read as exact. The other two follow the code's own style and the safer order.
 Recommended: as chosen.
 If wrong: Small change in one handler.
-Consultant: not yet consulted.
+Consultant: asked for unset key, ordering, duplicate headers and rotation to be settled (tsf/checks/consultant/S2-report.md); included.
 Affects: the delete-guard requirements; SPEC 5, 7, 11.
 Whose call: supervisor
 Reviewed: not yet
@@ -45,7 +45,7 @@ Chosen: pending a decision panel.
 Why: —
 Recommended: B. Creating a link is a form of publishing, and revoking is a form of deleting, which the document already reserves for the key holder (docs/product.md:8). Under A anyone can revoke any link, or publish any note's content to people outside the workspace. Risk of B: a caller without the key cannot share; that is new behaviour, but for a new feature.
 If wrong: One check per route; easy to change.
-Consultant: not yet consulted.
+Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the share-link requirements; SPEC 2, 5, 7, 11.
 Whose call: panel
 Reviewed: not yet
@@ -59,7 +59,7 @@ Chosen: pending a decision panel.
 Why: —
 Recommended: A. It is the smallest, needs no new setting, and cannot be pointed elsewhere by a request. Its cost: the caller must put the server's own address in front.
 If wrong: Easy to change in one place; clients that stored paths keep working under B.
-Consultant: not yet consulted.
+Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the share-link requirements; SPEC 5, 10, 16.
 Whose call: panel
 Reviewed: not yet
@@ -73,7 +73,7 @@ Chosen: pending a decision panel.
 Why: —
 Recommended: A. The document's revocation route names a note, not a token (docs/product.md:17), which fits one link per note. C would make "share again" silently break a link already sent.
 If wrong: Easy to change.
-Consultant: not yet consulted.
+Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the share-link requirements; SPEC 5, 8.
 Whose call: panel
 Reviewed: not yet
@@ -87,7 +87,7 @@ Chosen: 32 random bytes, base64url, no expiry beyond revocation, note deletion o
 Why: 256 bits is far beyond guessing; built into the runtime, so no new dependency (RULES rule 17).
 Recommended: as chosen.
 If wrong: Easy to change.
-Consultant: not yet consulted.
+Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: share-link requirements; SPEC 8, 11, 13.
 Whose call: supervisor
 Reviewed: not yet
@@ -101,7 +101,7 @@ Chosen: `{id, text, tags}`.
 Why: "returns the note" (docs/product.md:16) and the note is `{id, text, tags}` (docs/product.md:6). The id gives nothing a caller cannot already get from the open `GET /notes`.
 Recommended: as chosen.
 If wrong: Easy to change.
-Consultant: not yet consulted.
+Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: share-link requirements; SPEC 5, 7.
 Whose call: supervisor
 Reviewed: not yet
@@ -115,7 +115,7 @@ Chosen: as written.
 Why: Same codes the code already uses for notes (201 on create, 204 on delete, 404 when missing; src/server.js:16, 31, 33).
 Recommended: as chosen.
 If wrong: Easy to change.
-Consultant: not yet consulted.
+Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: share-link requirements; SPEC 5.
 Whose call: supervisor
 Reviewed: not yet
@@ -129,7 +129,7 @@ Chosen: A.
 Why: "Nothing else changes" (A1:12).
 Recommended: A. Risk: a trailing comma now returns fewer notes than under OR; under OR it returned more. B is a small, friendly change the user did not ask for.
 If wrong: Easy to change.
-Consultant: not yet consulted.
+Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the tag-filter requirement; SPEC 5, 6.
 Whose call: supervisor
 Reviewed: not yet
@@ -157,7 +157,7 @@ Chosen: change both as written.
 Why: README.md:3 and DRIFT M08.
 Recommended: as chosen.
 If wrong: wording only.
-Consultant: not yet consulted.
+Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: SPEC section 3 (Baseline, changes the documents need); the first ticket's "Documents to change first".
 Whose call: supervisor
 Reviewed: not yet
