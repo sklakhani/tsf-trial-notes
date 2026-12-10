@@ -39,3 +39,7 @@ Defects that led to a change, and who caught them:
 | Opus and s1check (delta 2) | S1 | 5 SHOULD FIX between them on the supervisor's own section: one-sided reading of the commit message, a wrong reason for three findings, B05's scope and qualifier, decisions hidden in the options |
 
 Nothing was caught by a goldfish, a panel or CI in this run: none ran (the run ended before S2; CI never runs in this trial).
+
+### Run 2 (review run, the one question A-1)
+
+Agents created: **0** against a plan of 0. One question asked (A-1) and answered: options 1 and 3 together. No stage ran, no fix rounds, no defects caught.

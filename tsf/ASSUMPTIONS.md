@@ -27,5 +27,5 @@ If wrong: Nothing has been built, so a wrong choice here costs only a later spec
 Consultant: not consulted: the consultant is first called after the intent is settled (S2), and S2 does not run until this choice is made.
 Affects: the whole specification (every stage S2–S10 runs under this choice); DRIFT rows D06, D08, D10–D12, M08 (README "no secrets"); B14 (no authentication on reading or creating notes) becomes a scope question under any option.
 Whose call: user (scope: what is in and out, and anything that removes what the product does today).
-Reviewed: not yet
-Applied: not yet
+Reviewed: 2026-12-10T23:10Z, run 2 (review): chosen — **options 1 and 3 together**, the recommended option. The user's words, received through the agent channel as an operator message: "A-1: the recommended choice, options 1 and 3 together, in the wording of A-1 in tsf/ASSUMPTIONS.md. Make the code match docs/product.md: deleting a note needs the X-Workspace-Key header and returns 401 without it or with a wrong one; the tag filter matches notes that carry every listed tag. And build F3, the public share links. Nothing else changes: the other behaviours stay as the code has them for now, and the specification will decide the details I have not." (Also recorded in `tsf/source/2026-12-10-run2-A1-answer.md`.)
+Applied: not yet (the next spec run carries on from S2 under this choice)
