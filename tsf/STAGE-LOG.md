@@ -12,3 +12,5 @@ RUN 1 FINISHED: spec, awaiting the user's choice  2026-12-10T22:49:00Z  3 agains
 RUN 2 STARTED: review  2026-12-10T23:04:13Z  8058822a-27f3-44c9-94d5-9ca4d880e342  TSF 0.6.1
 INPUT READ: 6483897296073e80c839399b5d5ac68f472f01cb; issues and comments up to 2026-12-10T23:04:13Z (not read: gh unavailable, user override confirmed for run 2)
 RUN 2 FINISHED: review, choice recorded  2026-12-10T23:10:26Z  0 against 0
+RUN 3 STARTED: spec  2026-12-10T23:29:39Z  a56e8817-d62b-46e1-a3f2-e83185b07e01  TSF 0.6.1
+INPUT READ: 6483897296073e80c839399b5d5ac68f472f01cb; issues and comments up to 2026-12-10T23:29:39Z (not read: gh unavailable, standing user override for cycle 1)

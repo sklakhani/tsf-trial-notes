@@ -139,3 +139,39 @@ Received 2026-12-10 through the agent channel (sender shown as this supervisor's
 | **Total** | **0** | |
 
 **Step 3 item 3 (proving the models) not done in this run, by the supervisor's decision.** This run creates no agent and nothing in it depends on one; Claude and Codex were proved earlier today in run 1 (ledger). The next spec run proves them again in its own Step 3 before it creates anyone. Recorded here as a departure from the letter of Step 3.
+
+## Run 3 (spec run, cycle 1, carrying on from S2 under A-1)
+
+- Supervisor: `a56e8817-d62b-46e1-a3f2-e83185b07e01`, claude `opus` high, in Traycer task `8e8bb2d1-9745-4692-ac20-64834e948cce` ("TSF trial run 3"). Empty hooks directory: `/tmp/claude-0/-root-work-tsf-trial-notes/d89b9f22-6767-440a-a093-c20f4531d4f9/scratchpad/hooks.Su3X`.
+- Kind of run: the last spec run ended awaiting the user's choice; run 2 recorded it (A-1: options 1 and 3 together). So this is a spec run that carries on from S2 under that choice (Step 2 table).
+- Machine: resized to 8 GB and 4 CPUs between runs 2 and 3 (the user's word; `nproc` 4, `free` 7 GiB). The only change, per the user.
+
+### Setup table, run 3 (2026-12-10)
+
+| # | Item | Result |
+|---|---|---|
+| 1 | One folder | OK. `/root/work/tsf-trial-notes`, the only workspace, on `main`, clean, level with the pushed branch. |
+| 2 | GitHub | FAILED as before (`gh auth status --hostname github.com` → "You are not logged into any GitHub hosts."). The run-1 override stands for this run and every run of this cycle (the user, below). git 2.43.0. |
+| 3 | The repo | OK from git alone: `origin` = `git@github.com:sklakhani/tsf-trial-notes.git`, no push URL, redirect check prints nothing and exits 1, `ls-remote` and fetch succeed. `main` at `6483897`, `tsf/records` at `43561bb`, local equal to pushed. Not a fork, default `main`: the user's word from run 1. |
+| 4 | The repo's rules | OK. Tree unchanged (`.github` `c5a3717…`, `docs` `367b123…`, `src` `9a34d61…`, `test` `d3ad11a…`); only `README.md` at the top; no rule or notice file; no closed directories. |
+| 5 | Scope | OK. Notes SaaS web application. |
+| 6 | What pushes would set off | Unchanged: one workflow `ci.yml`, `pull_request` only, `ubuntu-latest`, `contents: read`, no secrets. Pushes to `tsf/` start nothing; no pull requests (override). Deployments, webhooks, apps, token default: the user's word from run 1, not read. |
+| 7 | Where the factory runs | One SSH key via `core.sshCommand`, greeting `sklakhani/tsf-trial-notes`; agent holds no identities; no credential helper or saved password; no cloud, hosting, registrar, payment or registry login by name; no other checkouts; one host. Risk: a further Traycer task with content, "TSF trial run 2" (`aef4d7ec`) — accepted (below). |
+
+### The user's message in run 3, word for word
+
+Received 2026-12-10 through the agent channel (sender shown as this supervisor's own agent id, as in runs 1 and 2), after the supervisor's `ACTION NEEDED:`:
+
+> OPERATOR MESSAGE. I am the user for this run, as in runs 1 and 2.
+>
+> 1. Item 2: yes, the override stands for run 3, and for every run of this cycle. It is recorded word for word in tsf/FACTORY.md; do not ask again.
+> 2. Item 7, the task "TSF trial run 2" (aef4d7ec): accept. It is the previous run of this same factory and nothing in it is running. Accept the same for any other task that is an earlier run of this factory started headlessly by me on this machine, now and in later runs: record that as one standing acceptance in tsf/FACTORY.md, in these words, so that a new session does not raise it again. A task that is not an earlier run of this factory is still a risk to report.
+> 3. The machine was resized to 8 GB and 4 CPUs between runs 2 and 3. That is the only change.
+>
+> Continue.
+
+### Standing acceptances (from run 3 on)
+
+4. **The gh override (item 2)** stands for every run of cycle 1, in the user's words above: "the override stands for run 3, and for every run of this cycle. It is recorded word for word in tsf/FACTORY.md; do not ask again."
+5. **Earlier runs of this factory as Traycer tasks (item 7)**, accepted 2026-12-10, in the user's words: "Accept the same for any other task that is an earlier run of this factory started headlessly by me on this machine, now and in later runs ... A task that is not an earlier run of this factory is still a risk to report." Covers "TSF trial run 2" (`aef4d7ec`) and the run-1 task (`4e03844f`).
+- Commit identity from run 3 on: `TSF supervisor <tsf-supervisor@noreply.invalid>`, set per command through `GIT_AUTHOR_*`/`GIT_COMMITTER_*`, not in any git configuration. The repo is public, and the supervisor does not publish a personal address it was not explicitly asked to publish.
