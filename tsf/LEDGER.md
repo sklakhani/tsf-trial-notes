@@ -43,3 +43,7 @@ Nothing was caught by a goldfish, a panel or CI in this run: none ran (the run e
 ### Run 2 (review run, the one question A-1)
 
 Agents created: **0** against a plan of 0. One question asked (A-1) and answered: options 1 and 3 together. No stage ran, no fix rounds, no defects caught.
+| 2026-12-10 | 3 | setup | Supervisor (self) | claude / opus, high | a56e8817-d62b-46e1-a3f2-e83185b07e01 | ends the run | — |
+| 2026-12-10 | 3 | setup | Opus (worker) | claude / opus, high | 16084fc1-5cd3-4980-86f4-a125ab11dbd8 | | |
+| 2026-12-10 | 3 | setup | Astra (worker) | codex / gpt-6.1-terra, high | 75fbd3ee-df15-4e0b-b6f3-b74be24fcd1a | | |
+| 2026-12-10 | 3 | setup | Grok, Neon | grok, antigravity | — | **not created**: both harnesses disabled ("Enable it in Settings → Providers") | 0 |

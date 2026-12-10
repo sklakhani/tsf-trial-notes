@@ -175,3 +175,21 @@ Received 2026-12-10 through the agent channel (sender shown as this supervisor's
 4. **The gh override (item 2)** stands for every run of cycle 1, in the user's words above: "the override stands for run 3, and for every run of this cycle. It is recorded word for word in tsf/FACTORY.md; do not ask again."
 5. **Earlier runs of this factory as Traycer tasks (item 7)**, accepted 2026-12-10, in the user's words: "Accept the same for any other task that is an earlier run of this factory started headlessly by me on this machine, now and in later runs ... A task that is not an earlier run of this factory is still a risk to report." Covers "TSF trial run 2" (`aef4d7ec`) and the run-1 task (`4e03844f`).
 - Commit identity from run 3 on: `TSF supervisor <tsf-supervisor@noreply.invalid>`, set per command through `GIT_AUTHOR_*`/`GIT_COMMITTER_*`, not in any git configuration. The repo is public, and the supervisor does not publish a personal address it was not explicitly asked to publish.
+
+### Agent plan, run 3 (spec run, S2 to S10)
+
+An estimate, not a limit. Providers answering: Claude (`claude`) and GPT (`codex`). Grok and Gemini: `traycer_list_harness_models` refuses both today ("Grok is disabled", "Antigravity is disabled"), so the "without Grok" substitutions of section 4 apply, and there is no Neon. Models follow the owner's rule (no Fable/Mythos, no top tier; GPT on `gpt-6.1-terra` or lower) and the user's selection guide.
+
+| Stage / use | Agents | Provider and model |
+|---|---|---|
+| Long-lived workers | Opus; Astra | claude `opus` high; codex `gpt-6.1-terra` high |
+| S2 consultant | 1 | codex `gpt-6.1-terra` high |
+| S3 research checker in Grok's seat | 1 | claude `sonnet` high |
+| S4–S8 second checker in Grok's seat (new agent per stage) | 5 | codex `gpt-6.1-terra` for Opus-drafted stages (S4, S7); claude `sonnet` for Astra-drafted stages (S5, S6, S8) |
+| S7 decision panel (hardest-to-change decisions) | 3 | claude `sonnet`, codex `gpt-6-luna`, claude `haiku`; `opus` / `gpt-6.1-terra` if the question touches sign-in, keys or personal data |
+| S9 flow walk (Grok's role) | 1 new Opus agent | claude `opus` high |
+| S9 panel (Fresh reader, Skeptic, Builder) | 3 | codex `gpt-6.1-terra`, claude `opus`, codex `gpt-6.1-terra` |
+| S9 blessing | 1 | codex `gpt-6.1-terra` high |
+| S10 consultant | 1 | codex `gpt-6.1-terra` high |
+| Other decision panels (allowance) | up to 6 | as the S7 panel |
+| **Total** | **about 24** | |
