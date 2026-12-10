@@ -59,21 +59,35 @@ Item 2 of Step 1 failed and the instructions give it no "accept". The user overr
 
 **What this changes in this cycle:** no `gh` command is run; every item of section 3's table that uses `gh` is unavailable, and the record says so where it matters; no pull request is opened (records or tickets); `RECORDS PULL REQUEST: none` is written with the branch's compare link; each ticket's record says it has no pull request; the repo's CI, which runs only on `pull_request`, therefore never runs on the factory's branches and every CI result is "not run, no pull request"; issues and comments are not read; the acceptance run's merge check is made from git alone. Everything else stands.
 
+## Second deviation from the instructions: which models may be used (owner's standing rule)
+
+Received 2026-12-10, through the same agent channel, during S0 of run 1. It overrides "Best Claude available" and "Latest top GPT model" in section 4 of the instructions. Recorded word for word:
+
+> OPERATOR MESSAGE. A standing rule from the owner, effective now, about which models the factory may use. It overrides "Best Claude available" and "Latest top GPT model" in your instructions; nothing else changes.
+>
+> 1. No agent runs on Fable or Mythos. Opus is the most any Claude agent may use. I have already switched you, the supervisor, to Opus at high effort for your next turn, and the Astra worker to gpt-6.1-terra at high effort.
+> 2. For every agent you create from now on: Claude agents on Opus or lower; GPT agents on gpt-6.1-terra, not a Sol model; never the top model of any provider. This applies to workers, consultants, panel seats, the blessing, decision panels, Builders, Testers and Reviewers alike.
+> 3. Everything about independence still holds: different providers where your instructions ask for them, and nobody the only check on their own work.
+>
+> Record this in tsf/FACTORY.md as a second deviation from your instructions, by the owner, word for word, and write the models you actually use into the agent plan and the ledger. Do not stop or restart anything for this; carry on from where you are.
+
+**What this changes:** the supervisor runs on Claude `opus` high from its next turn (it ran on `fable` for Step 1 to the start of S0; confirmed by `traycer_list_agents` at 2026-12-10 22:2x UTC). Astra runs on codex `gpt-6.1-terra` high from its next turn (it ran on `gpt-6.1-sol` for its "ready" reply and the start of S0). Every agent created from now on: Claude on `opus` or lower; GPT on `gpt-6.1-terra` (or a lower GPT model such as `gpt-6-luna` for the least-costly seats). The agent plan below is restated with the models actually used.
+
 ## Agent plan, run 1 (spec run)
 
-An estimate, not a limit. Providers answering: Claude (harness `claude`) and GPT (harness `codex`). Grok and Gemini: disabled in this Traycer installation (Settings → Providers); creation attempted once each in Step 3, see the ledger. Without Grok the substitutions of section 4 apply.
+An estimate, not a limit. Providers answering: Claude (harness `claude`) and GPT (harness `codex`). Grok and Gemini: disabled in this Traycer installation (Settings → Providers); creation attempted once each in Step 3, see the ledger. Without Grok the substitutions of section 4 apply. Models follow the owner's rule above.
 
 | Stage / use | Agents | Provider and model |
 |---|---|---|
-| Long-lived workers (whole run) | Opus; Astra | claude `opus` high; codex `gpt-6.1-sol` high |
-| S1 drift audit, second reader for Grok's slice role | 1 new reader | codex `gpt-6.1-terra` high |
-| S2 consultant | 1 | codex `gpt-6.1-sol` high |
+| Long-lived workers (whole run) | Opus; Astra | claude `opus` high; codex `gpt-6.1-terra` high (Astra was `gpt-6.1-sol` until the owner's rule) |
+| S1 drift audit, second reader in Grok's slice role | 1 new reader | codex `gpt-6.1-terra` high |
+| S2 consultant | 1 | codex `gpt-6.1-terra` high |
 | S3 research, Grok's slice to Astra; extra checker | 1 new checker | claude `sonnet` high |
 | S4–S8 second checker in Grok's place (new agent per stage) | 5 | alternating claude `sonnet` / codex `gpt-6.1-terra`, high |
-| S7 decision panel (hardest-to-change decisions) | 3 | claude `sonnet`, codex `gpt-6-luna`, claude `haiku` (least costly logged-in models; best ones if money/sign-in/data) |
+| S7 decision panel (hardest-to-change decisions) | 3 | claude `sonnet`, codex `gpt-6-luna`, claude `haiku` (least costly logged-in models; `opus` / `gpt-6.1-terra` if money/sign-in/data) |
 | S9 flow walk (Grok's role) | 1 new Opus agent | claude `opus` high |
-| S9 panel (Fresh reader, Skeptic, Builder) | 3 | codex `gpt-6.1-sol`, claude `opus`, codex `gpt-6.1-terra` |
-| S9 blessing | 1 | codex `gpt-6.1-sol` xhigh |
-| S10 consultant (dispute / readiness) | 1–2 | codex `gpt-6.1-sol` high |
+| S9 panel (Fresh reader, Skeptic, Builder) | 3 | codex `gpt-6.1-terra`, claude `opus`, codex `gpt-6.1-terra` |
+| S9 blessing | 1 | codex `gpt-6.1-terra` xhigh |
+| S10 consultant (dispute / readiness) | 1–2 | codex `gpt-6.1-terra` high |
 | Decision panels for other `panel` calls (allowance) | up to 6 | as S7 panel |
 | **Total** | **about 26** | |
