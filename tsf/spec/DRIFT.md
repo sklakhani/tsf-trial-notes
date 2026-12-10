@@ -4,24 +4,27 @@
 
 **Not decided: it is the user's choice, and this run stops here until it is made.** (Assumption A-1 in `tsf/ASSUMPTIONS.md`, urgent.)
 
-Nothing in the repo says what should be done next. When that is so, the factory's default reading is: *make the code do what `docs/` says, and build what `docs/` lists as not yet built.* That reading is a guess at intent, not something the user wrote. The audit below shows it is not safe to carry on under that guess, for two reasons:
+This section is the supervisor's, written after the audit. It cites the rows below and adds no new observation except where it names who ran something.
 
-1. **The drift looks intentional.** The product commit says "Deliberate state for the TSF maiden trial" and names both drifts (rows C02–C04). The code comments the OR match (`src/server.js:23`, row D08).
-2. **The largest gap is on a keys and permissions path.** Deleting a note needs no key today, although `docs/product.md:8` requires one (row D06). The unbuilt share links would publish note content to anyone holding a link (rows D10–D12).
+Nothing in the repo says what should be done next. When that is so, the factory's instructions (TSF 0.6.1, section 5, "What this run is for") give a default reading: *close the difference between what the documents describe and what the code does, and build what the documents list as not yet built.* That reading is the factory's, not something the user wrote. The same instructions say the factory must not carry on under it when the audit shows the drift looks intentional, or that a gap lies on a sign-in, data, keys or infrastructure path. The audit below records facts that meet both conditions:
 
-Which way each gap would close is clear: `README.md:3` says "`docs/` is the source of truth for product behaviour." What is not clear is whether the user wants any of the gaps closed now. So no specification is drafted until the user chooses one of:
+1. **The drift may be intentional.** The product commit says "Deliberate state for the TSF maiden trial" and names both drifts (rows C02–C04). The code comments the OR match (`src/server.js:23`, row D08). The same commit calls `docs/` the source of truth and calls the code's behaviour the drift (C01, C03), so it places the fault in the code; what it marks as deliberate is the fixture's state. It tells us the gaps are known, not which way the user wants them closed now.
+2. **A gap lies on a keys and permissions path.** Deleting a note needs no key today, although `docs/product.md:8` requires one (row D06). The unbuilt share links would publish note content to anyone holding a link (rows D10–D12).
 
-1. **Make the code match the documents.** Add the workspace key check to deleting a note (D06). Make the tag filter match every listed tag (D08). F3 stays planned.
-2. **Make the documents match the code.** Rewrite `docs/product.md`, and `README.md` where needed, to describe what the code does today. Nothing in the product changes.
+The direction in which the two drifts and F3 would close is stated by `README.md:3`: "`docs/` is the source of truth for product behaviour." Their edges are not stated (see the last list below). What is not known is whether the user wants any of them closed now. So no specification is drafted until the user chooses one of:
+
+1. **Make the code match the documents.** Add the workspace key check to deleting a note (D06). Make the tag filter match every listed tag (D08). F3 stays planned. The test at `test/notes.test.js:41–50`, which expects a delete without a key to succeed, changes with it (D06).
+2. **Make the documents match the code.** Rewrite `docs/product.md`, and `README.md` where needed, to describe what the code does today. No code changes.
 3. **Build only what the documents list as not yet built.** Build public share links, F3 (D10–D12). Leave the two drifts as they are.
 4. **Something else, which the user names**, for example 1 and 3 together.
 
 The supervisor recommends **1 and 3 together**; the reasons and the risk each way are in A-1.
 
-Whatever is chosen, three findings in this report need a decision in the specification, because no document covers them and each touches notes that may hold personal data:
+Whatever is chosen, these findings need a decision in the specification, because the documents leave each one open (B14 beyond DELETE, B05 entirely, the edges of D06, D08 and D10–D12) or contradict each other (M08), and each lies on a security, keys or personal-data path:
 - **B14:** no route asks who is calling. Anyone who can reach the server can list, create and (today) delete every note.
-- **B05:** a malformed `tags` value returns a 500 page that shows absolute server paths and a stack trace.
+- **B05:** a `tags` value that is a string or `null` returns a 500 page that shows absolute server paths, the error and its stack frames. This was observed with `NODE_ENV` unset, as the factory runs it; production mode was not checked. That the stack frames are in the response body, not only in the server log, was observed by s1check (`tsf/checks/S1/s1check/delta2.md`, section 4).
 - **M08:** `README.md:11` says "no secrets", while `docs/product.md:8` requires a shared key. The two documents disagree as written.
+- **D06, D08, D10–D12, the edges:** for the key check, what the server does when `WORKSPACE_KEY` is unset and how the value is compared; for the tag filter, empty and repeated values; for share links, who may create one and how long a token lives. No option above settles these.
 
 ## Scope and evidence
 
