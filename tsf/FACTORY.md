@@ -91,3 +91,10 @@ An estimate, not a limit. Providers answering: Claude (harness `claude`) and GPT
 | S10 consultant (dispute / readiness) | 1–2 | codex `gpt-6.1-terra` high |
 | Decision panels for other `panel` calls (allowance) | up to 6 | as S7 panel |
 | **Total** | **about 26** | |
+
+## Run 1 outcome
+
+- Coverage table: `tsf/source/COVERAGE.md`. Inventory: `tsf/source/INVENTORY.md`.
+- Records pull request: none (user override, point 3). Compare link for the records branch: https://github.com/sklakhani/tsf-trial-notes/compare/main...tsf/records
+- Run 1 ended at S1, awaiting the user's choice on A-1 (`tsf/ASSUMPTIONS.md`), with the drift report `tsf/spec/DRIFT.md`.
+- Agent worktrees removed; their local branches `tsf/w/1-*` are kept (never pushed). The records worktree `/root/work/tsf-wt/records` stays for the next run.
