@@ -150,7 +150,7 @@ Reviewed: not yet
 Applied: not yet
 
 ## D-11   2026-12-10T23:55Z   run 3, S2
-About: The changes the user's documents need once this is built (made by a ticket after the gate, rule 15). docs/product.md:14: "## F3. Public share links (planned, not built)" becomes "(built)", and the edges the specification decides (D-1, D-3 to D-8) are added under F1 and F3. README.md:11 says "No external services, no secrets." while the delete guard needs `WORKSPACE_KEY` (DRIFT M08): it becomes "No external services. One setting holds a secret: `WORKSPACE_KEY`, the key that allows deleting notes and managing share links." (wording adjusted to the panel's D-3 outcome).
+About: The changes the user's documents need once this is built (made by a ticket after the gate, rule 15). docs/product.md:14: "## F3. Public share links (planned, not built)" becomes "(built)", and the edges the specification decides (D-1, D-3 to D-8) are added under F1 and F3. README.md:11 says "No external services, no secrets." while the delete guard needs `WORKSPACE_KEY` (DRIFT M08): it becomes "No external services. One setting holds a secret: `WORKSPACE_KEY`, the key that allows deleting notes." (Under D-3, as the panel ruled, creating and revoking share links need no key; if A-5 option 2 were chosen, the sentence would also name share links.) Corrected 2026-12-11: the first wording said the key also manages share links, which contradicted D-3 (found by s4check, tsf/checks/S4/s4check/key.md).
 Why it matters: `docs/` is the source of truth (README.md:3). Left alone, it would describe F3 as unbuilt and leave the edges unwritten; README would contradict the product.
 Options: change both as written | change only docs/product.md | change neither.
 Chosen: change both as written.
