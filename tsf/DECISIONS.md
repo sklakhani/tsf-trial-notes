@@ -27,7 +27,7 @@ Applied: not yet
 About: How the delete key is checked. (1) The header value must equal `WORKSPACE_KEY` byte for byte, case-sensitive, compared in constant time. (2) The key is checked before the note is looked up, so a caller without the key gets 401 whether or not the note exists. (3) The 401 body is JSON `{"error": "unauthorized"}`, like the code's other errors (`{"error": "not found"}`, src/server.js:31).
 Why it matters: (1) A loose or timing-leaky comparison weakens the only guard. (2) Checking existence first would tell a caller without the key which note ids exist (DRIFT B11). (3) Clients see one error shape.
 Options: (1) exact constant-time | exact ordinary | case-insensitive. (2) key first | existence first. (3) JSON body as above | empty body.
-Chosen: exact constant-time; key first; JSON `{"error": "unauthorized"}`. A request carrying the header twice does not match (Node joins repeated headers into one value; to be confirmed in S3). Rotation: change the setting and restart the server.
+Chosen: exact constant-time; key first; JSON `{"error": "unauthorized"}`. A request carrying the header twice does not match: Node joins repeated values into one, "k, k" (run and quoted in tsf/checks/S3/opus/research-b.md, finding 4). Rotation: change the setting and restart the server. **How it is compared (from S3):** if the setting is unset or empty, the answer is 401 before any comparison (D-1). Otherwise both the header value and the key are hashed with SHA-256, and the two digests are compared with `crypto.timingSafeEqual`. A missing header counts as a mismatch. Two traps make this necessary. First, `timingSafeEqual` throws on inputs of different lengths, which would give a 500 with a stack instead of a 401. Second, a plain `===` fails open: with no key and no header it compares `undefined === undefined` (research-b.md, finding 3, run; finding 4, reasoned).
 Why: The document says "matching", which is read as exact. The other two follow the code's own style and the safer order.
 Recommended: as chosen.
 If wrong: Small change in one handler.
@@ -83,7 +83,7 @@ Applied: not yet
 About: How a share token is made and how long it lives. 32 bytes from the operating system's cryptographic random source (Node's built-in `crypto`), written in base64url (43 characters). It lives until it is revoked, its note is deleted, or the server restarts (A-4). No expiry time.
 Why it matters: "unguessable" (docs/product.md:15) is the only protection of a shared note.
 Options: 32 random bytes from `crypto` | a UUID v4 (122 random bits) | sequential or time-based ids (guessable).
-Chosen: 32 random bytes, base64url, no expiry beyond revocation, note deletion or restart.
+Chosen: 32 random bytes, base64url, no expiry beyond revocation, note deletion or restart. A token is looked up as the exact string that was issued (the key of an in-memory map), never by decoding it. Base64url decoding is lenient: two different strings can decode to the same bytes, and `+` and `/` are accepted (tsf/checks/S3/opus/research-b.md, finding 2, run). Route matching is case-insensitive in Express 4, but the token in the path keeps its case (finding 11, run), so `/SHARE/<token>` reaches the same route and the exact token still has to match.
 Why: 256 bits is far beyond guessing; built into the runtime, so no new dependency (RULES rule 17).
 Recommended: as chosen.
 If wrong: Easy to change.
@@ -159,6 +159,34 @@ Recommended: as chosen.
 If wrong: wording only.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: SPEC section 3 (Baseline, changes the documents need); the first ticket's "Documents to change first".
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-12   2026-12-11T00:30Z   run 3, S3
+About: What a 401 response carries. RFC 9110 §15.5.2: "The server generating a 401 (Unauthorized) response MUST send a WWW-Authenticate header field ... containing at least one challenge" (fetched; tsf/checks/S3/opus/research-b.md:258). docs/product.md:8 says only "returns 401".
+Why it matters: A 401 without the header breaks the HTTP standard. Clients and libraries that follow the standard may mishandle it.
+Options: A. 401 with `WWW-Authenticate: Workspace-Key realm="notely"`: an unregistered scheme name that tells the caller which header to send; body `{"error": "unauthorized"}` (D-2). B. A bare 401, recorded as a deviation from the RFC. C. 403 instead (contradicts docs/product.md:8).
+Chosen: A.
+Why: It is the smallest change that keeps the document's 401 and meets the standard. The header adds no information that the document does not already publish.
+Recommended: A.
+If wrong: Easy to change: one header.
+Consultant: not consulted.
+Affects: the delete-guard requirements; SPEC 5, 7, 11.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-13   2026-12-11T00:30Z   run 3, S3
+About: The response headers on `GET /share/:token`, a new route that people outside the workspace reach. Every response from that route, 200 and 404 alike, carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`. No robots.txt is added.
+Why it matters: A share link is a secret in a URL. Without these headers, a revoked note can live on in caches, the token can leak to other sites through the Referer header, and search engines may index the shared note. Google documents that blocking a URL in robots.txt keeps the crawler from ever seeing `noindex`, which is why no robots.txt is added (tsf/checks/S3/opus/research-b.md:416–469, fetched). Revocation cannot recall copies that others already made, such as a chat preview of the link (tsf/checks/S3/astra/research-a-c.md, Discord #1663): that is a limit to state, not to promise.
+Options: A. All three headers. B. None: the document does not ask for them. C. Only `no-store`.
+Chosen: A.
+Why: They are new behaviour on a new route, so the freeze does not cover them (A-3). They cost three lines. Each answers a failure seen in such products (S3).
+Recommended: A.
+If wrong: Easy to remove.
+Consultant: not consulted.
+Affects: share-link requirements; SPEC 5, 11, 14.
 Whose call: supervisor
 Reviewed: not yet
 Applied: not yet

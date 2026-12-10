@@ -45,9 +45,9 @@ Reviewed: not yet
 Applied: not yet
 
 ## A-3   2026-12-10T23:50Z   run 3, S2
-About: How far "Nothing else changes" reaches. The user said: "Nothing else changes: the other behaviours stay as the code has them for now, and the specification will decide the details I have not." (tsf/source/2026-12-10-run2-A1-answer.md:12). The specification reads that as a freeze: everything the code does today that the three changes do not need to touch stays as it is. That includes three known weaknesses the audit found: a malformed `tags` value returns a 500 page with server paths and stack frames (DRIFT B05); creating and listing notes need no key, so anyone who reaches the server can read every note (DRIFT B14); and responses carry `X-Powered-By: Express` (DRIFT B13).
+About: How far "Nothing else changes" reaches. The user said: "Nothing else changes: the other behaviours stay as the code has them for now, and the specification will decide the details I have not." (tsf/source/2026-12-10-run2-A1-answer.md:12). The specification reads that as a freeze: everything the code does today that the three changes do not need to touch stays as it is. That includes three known weaknesses the audit found: a malformed `tags` value returns a 500 page with server paths and stack frames (DRIFT B05); creating and listing notes need no key, so anyone who reaches the server can read every note (DRIFT B14); and responses carry `X-Powered-By: Express` (DRIFT B13). S3 found a fourth on the very line the AND change edits. `GET /notes?tags[toString]=x` returns 500 with a stack and absolute paths, because `String(req.query.tags)` throws (src/server.js:22; run on the unchanged server, tsf/checks/S3/opus/research-b.md:323, 382). It also found a fifth: more than 1000 repeated `tags` parameters are silently cut to 1000, and under AND that widens the result (research-b.md:387). Both are kept under the freeze unless you say otherwise. The Builder of the AND change must keep the same parsing, the throw included, and must not fix it silently.
 Why it matters: Share links add a public way in. The freeze keeps those weaknesses as they are. Fixing them would be new scope.
-Options: 1. Freeze as said: those behaviours stay, recorded as risks and listed as Later. 2. Also fix B05 (return 400 for a malformed `tags`, without the stack): one small Should requirement. 3. Also put the key on creating and listing notes: a large change to how the product is used.
+Options: 1. Freeze as said: those behaviours stay, recorded as risks and listed as Later. 2. Also fix B05 and its query twin (return 400 for a malformed `tags` in the body or the query, without the stack): one small Should requirement. 3. Also put the key on creating and listing notes: a large change to how the product is used.
 Chosen: Option 1.
 Why: It is the user's explicit word ("Nothing else changes", A1:12). Silence never specifies a removal, and the factory does not widen scope on its own.
 Recommended: Option 1, with B05 offered as the first Later item. Risk of option 1: a malformed request keeps showing server paths, which matters more once the server is reachable by people holding share links. Risk of option 2: a small change beyond what you asked for. Risk of option 3: it breaks every client that creates or lists notes today.
@@ -83,5 +83,19 @@ If wrong: Before the build, choosing 2 adds two requirements and changes the exi
 Consultant: raised it as a Blocker and proposed options 1 and 2 (tsf/checks/consultant/S2-report.md).
 Affects: SPEC sections 2, 4, 7, 11, 12, 14, 16 (what only the user can do); every share-link requirement; DRIFT B14, B15.
 Whose call: user (scope, and a fact only the user has: where the server runs)
+Reviewed: not yet
+Applied: not yet
+
+## A-6   2026-12-11T00:30Z   run 3, S3
+About: The platform the product runs on. The repo pins Node 22 (CI `node-version: "22"`; the machine has v22.24.0, RULES §5.2) and Express 4.22.3 (package-lock.json). S3 found that Node 22 is in "Maintenance LTS" and reaches end of life on 2027-04-30, about four and a half months from now (fetched; tsf/checks/S3/opus/research-b.md:91–105). Express 4 is still supported, and 4.22.3 is the latest 4.x (research-b.md:547–553). No locked package has a known advisory today (research-b.md, finding 14). The specification assumes the stack stays as it is for this cycle.
+Why it matters: After 2027-04-30, Node 22 gets no security fixes. Moving to a newer Node is a change the user did not ask for.
+Options: 1. Keep Node 22 and Express 4 this cycle; record the end of life as a risk, with a Later item to move to the next LTS. 2. Move to a newer Node in this cycle.
+Chosen: 1.
+Why: The freeze (A-3), and RULES rule 17 (no dependency or platform change that the plan does not name).
+Recommended: 1.
+If wrong: Moving Node is a CI change and a re-test, a ticket of its own.
+Consultant: not consulted.
+Affects: SPEC 12, 13, 14, 16.
+Whose call: supervisor
 Reviewed: not yet
 Applied: not yet
