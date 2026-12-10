@@ -95,11 +95,12 @@ Start from an empty environment (`env -i`) and pass exactly these:
 | Variable | Value |
 |---|---|
 | `HOME` | a new empty folder for that worktree, outside the repo (`/root/work/tsf-wt/home/<worktree name>`) |
-| `PATH` | `/usr/bin:/bin` (node v22.24.0 and npm 10.9.9 are at `/usr/bin`) |
+| `PATH` | `/usr/bin:/bin:/usr/sbin` (node v22.24.0 and npm 10.9.9 are at `/usr/bin`; `ip`, for the namespace's loopback, is at `/usr/sbin`) |
 | `LANG` | `C.UTF-8` |
 | `TMPDIR` | `<HOME>/tmp` (created with the folder) |
 | `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_0`, `GIT_CONFIG_VALUE_0`, `GIT_CONFIG_KEY_1`, `GIT_CONFIG_VALUE_1` | as section 3 (hooks off, fsmonitor off) |
-| `npm_config_userconfig`, `npm_config_globalconfig` | `/dev/null` (no user or global npm configuration, so no registry login) |
+| `npm_config_userconfig` | `/dev/null` (no user npm configuration, so no registry login) |
+| `npm_config_globalconfig` | `<HOME>/npmrc-global-empty`, an empty file made with the HOME folder (npm refuses `/dev/null` for both; see `tsf/checks/S0/baseline.md`) |
 | `npm_config_registry` | `https://registry.npmjs.org/` |
 | `PORT` | only for the server: the agent's assigned port, digits only |
 | `WORKSPACE_KEY` | only once a ticket implements it: a throwaway value `tsf-local-<worktree name>`, never a real key |
@@ -117,6 +118,10 @@ env -i HOME=... PATH=/usr/bin:/bin LANG=C.UTF-8 TMPDIR=... GIT_CONFIG_COUNT=2 ..
 
 (and `... sh -c 'ip link set lo up && PORT=<n> node src/server.js'` for the server, with whatever exercises it running inside the same `sh -c`). A browser outside the namespace cannot reach a server inside it: an acceptance walk that needs one is arranged by the supervisor.
 
-### 5.4 Databases
+### 5.4 Baseline
+
+Ran 2026-12-10 at product commit `6483897`: install exit 0 (68 packages); `node --test` 3 pass, 0 fail (`tsf/checks/S0/baseline.md`). No test fails at the baseline: any failure later is new.
+
+### 5.5 Databases
 
 None. The product keeps notes in memory (`src/server.js:6-7`; README "No database: in-memory store, resets on restart"). A fresh process is the throwaway store. If a later cycle adds a database, this section says how one is made.
