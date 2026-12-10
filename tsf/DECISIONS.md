@@ -190,3 +190,17 @@ Affects: share-link requirements; SPEC 5, 11, 14.
 Whose call: supervisor
 Reviewed: not yet
 Applied: not yet
+
+## D-14   2026-12-11T00:55Z   run 3, S3
+About: What the public share route answers when its path cannot be decoded, or when anything else goes wrong inside it. s3check ran a throwaway Express 4.22.3 app: `GET /share/%E0%A4%A` returns 400 with a `URIError` page that shows the stack and absolute paths. The router raises it before any handler runs (tsf/checks/S3/s3check/check.md, S5). The same 500-with-stack page follows any error thrown inside the handler, because the default handler prints the stack unless `NODE_ENV` is `production` (RESEARCH.md, Opus's error-handler finding).
+Why it matters: `/share/` is the route people outside the workspace reach. It should show them nothing but the note or "not found".
+Options: A. An error handler for paths under `/share/` only: any error there answers 404 `{"error": "not found"}` with the D-13 headers, and no stack. Every other route keeps its present behaviour (the freeze, A-3). B. A global error handler without stacks: it fixes B05 too, but changes every route (beyond the freeze). C. Nothing: the share route leaks a stack on malformed input.
+Chosen: A.
+Why: It is new behaviour on a new route, so the freeze does not cover it, and it leaves the old routes untouched. 404 rather than 400 keeps one answer for every link that does not work, so a malformed path tells a stranger nothing more than an unknown one.
+Recommended: A. If you also choose A-3 option 2 (fix B05), B becomes the simpler way to do both.
+If wrong: Easy to change.
+Consultant: not consulted.
+Affects: share-link requirements; SPEC 5, 11, 14.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
