@@ -640,7 +640,7 @@ A caller holding the key deletes one note by ID; its link is removed too (docs/p
 
 ## 9. Money
 
-Money features are not applicable: no pricing, billing, payment, subscriptions, refunds, purchases, taxes or financial records are specified in the product input or existing app (DRIFT:195; `src/server.js:3–36`; A-2 and A-3, the user's calls, not yet reviewed). “SaaS” in README.md:3 does not establish a price or payment flow. There is no in-product charge or money entity specified by this cycle.
+Money features are not applicable: no pricing, billing, payment, subscriptions, refunds, purchases, taxes or financial records are specified in the product input or existing app (DRIFT:195; `src/server.js:3–36`; A-2; A-3, the user's call, not yet reviewed). “SaaS” in README.md:3 does not establish a price or payment flow. There is no in-product charge or money entity specified by this cycle.
 
 The operator is responsible for arranging the external access boundary and HTTPS described by A-5. Any hosting, network, certificate or operational costs depend on the operator's choices; the input gives no provider, price or cost allocation beyond that responsibility. This factory does not purchase, deploy or configure those services (A-5; §4 OUT-4; RULES rule 3).
 
