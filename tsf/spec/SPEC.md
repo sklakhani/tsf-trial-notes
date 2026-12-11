@@ -924,7 +924,7 @@ This plan maps **every Must and Should criterion in §6** to evidence; Later R-5
 
 ### 15.2 Criterion-to-evidence map
 
-Coverage check at records `9effdf4` plus this mapping edit: 107 Must/Should criterion IDs found in §6, 107 present in §15.2 or its review list, none missing (script run; this is mapping coverage, not test execution).
+Every Must and Should criterion id of section 6 appears in this map or in the review list below. (Checked by script in S9; the record is `tsf/checks/S9/opus/delta3.md`.)
 
 Each criterion below has its own evidence; ranges enumerate every numbered criterion in that range, not merely a representative case. Exact givens, status, body and headers are in §6 and remain authoritative. Test names may carry the criterion ID; the final test file/line and result belong in TRACE.
 
