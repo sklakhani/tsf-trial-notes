@@ -1,0 +1,3 @@
+# S7: the supervisor's edit after both delta checks passed
+
+Both delta checks passed with no MUST FIX (s7check f258080; Astra a086785). The supervisor made Astra's SHOULD FIX (R-36.5 needs both review and tests; TRACE records both) and its note N2 (retry only on EADDRINUSE; any other early exit is a test failure) as wording edits in 13.5. A checker that did not make them verifies. Astra's note on section 15 (candidate tests for an oversized body on a share route, and two simultaneous share POSTs) goes to the S8 fix round. s7check's note on the experiments' reduced environment is already stated in 13.6.

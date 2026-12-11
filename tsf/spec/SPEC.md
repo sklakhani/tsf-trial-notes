@@ -738,13 +738,13 @@ All of it stays in the one app module, built by `makeApp()`, which the tests imp
   - **The startup criteria** (R-9, R-10, R-68, R-69) spawn `node src/server.js` with `node:child_process`, with a minimal explicit environment (`PATH`, `PORT`, and `WORKSPACE_KEY` as the criterion says), and capture standard output and standard error.
     - **Not port 0.** With `PORT=0` the listen line would read `notely on :0` (`src/server.js:40–41` prints the setting, not the bound port), and the test would not know where to send its requests.
     - **A chosen free port.** The test picks one by binding port 0 and closing it. **That is best effort.** Another process in the same namespace, for example a test in another file listening on port 0, can take the port between the close and the child's listen.
-    - **Mitigation.** The startup tests run one at a time, and a failed bind (the child exits, or reports `EADDRINUSE`) is retried once with a new port. The race is not claimed impossible.
+    - **Mitigation.** The startup tests run one at a time, and a failed bind, identified by `EADDRINUSE` in the child's output, is retried once with a new port. Any other early exit is a test failure, reported with the captured output. The race is not claimed impossible.
 - **Running.** Only the vetted forms (RULES §5.1, §5.3):
   - `npm ci --ignore-scripts --no-audit --no-fund --no-update-notifier`, outside the namespace;
   - then `node --test` from the worktree top, in the clean environment of RULES §5.2 (no `NODE_ENV`), inside `unshare -n` with loopback up.
 
   The spawned server is the vetted `node src/server.js`, running in that same namespace.
-- **Code-review criteria** (R-6.1, R-23.1, R-31.2, R-36.5, R-39.1) are checked by a reviewer against the diff, not by a test. TRACE's tests column says "review" for them. R-36.5's review is backed by a test that the bare `/share` carries none of the D-13 headers.
+- **Code-review criteria** (R-6.1, R-23.1, R-31.2, R-39.1) are checked by a reviewer against the diff, not by a test. TRACE's tests column says "review" for them. R-36.5 needs both: a review, and tests that `/share/T` and `/SHARE/T` carry the D-13 headers while the bare `/share` and `/SHARE` carry none. TRACE records both.
 - **CI** is unchanged, and not run here (RULES §5.1).
 
 ### 13.6 The throwaway experiments: what they show
