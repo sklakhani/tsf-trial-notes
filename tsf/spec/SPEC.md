@@ -568,19 +568,86 @@ Money features are not applicable: no pricing, billing, payment, subscriptions, 
 
 The operator is responsible for arranging the external access boundary and HTTPS described by A-5. Any hosting, network, certificate or operational costs depend on the operator's choices; the input gives no provider, price or cost allocation beyond that responsibility. This factory does not purchase, deploy or configure those services (A-5; §4 OUT-4; RULES rule 3).
 
-## 10. — drafted in S5–S8
+## 10. Outside services and background work
 
-## 11. — drafted in S5–S8
+The running product specifies **no external service**: no database, remote API or identity provider (README.md:11; `src/server.js:3–41`; A-3, the user's call, not yet reviewed). Thus there is no product-to-service payload, response, timeout, retry or external-service-down behavior to specify. An external boundary and HTTPS are operator infrastructure, not a service configured or verified by the factory (A-5, the user's urgent call, not yet reviewed). If it is absent or down, outside readers cannot reliably reach the share endpoint; if the API is exposed without the boundary, readers may reach the unkeyed workspace routes (§7; A-5). The app itself runs plain HTTP (`src/server.js:39–41`).
 
-## 12. — drafted in S5–S8
+There are no specified webhooks, scheduled jobs, background workers, email or notifications (`src/server.js:3–41`; DRIFT:195; A-3). A process restart is not a background migration: it empties the in-memory store (§8; A-4). The public npm registry is a build-time dependency source, not a runtime product service: RULES §5.1 permits the restricted installation outside the network namespace; its response and any failure are an install result, not a user-facing product fallback. If it is unavailable, installation cannot be assumed to succeed; record the failure and do not switch registry or use credentials. CI's external GitHub-hosted steps exist in `.github/workflows/ci.yml` but are not run in this trial (RULES §5.1).
+
+The product's own interface is HTTP JSON, not an external integration. Its routes and exact criteria are in §6 and TRACE: `POST /notes` (R-40–45), `GET /notes` including `?tags=` (R-15–20, R-46), key-guarded `DELETE /notes/:id` (R-1–14, R-68–69), `POST /notes/:id/share`, `GET /share/:token`, and `DELETE /notes/:id/share` (R-21–39; D-3–D-8). D-13 applies the three headers before routing under `/share/`, including HEAD/OPTIONS; the operator's assumed boundary is separate (§7). The request and response bodies, status codes and failures are those in §6, not new guarantees here.
+
+## 11. Quality
+
+**Evidence and targets.** Both Must and Should in §6 are required this cycle; TRACE links each to criteria. Figures below are existing criteria or decisions, not invented service-level commitments. A-2, A-3 and A-5 remain the user's calls, not yet reviewed. A test result proves only the exercised cases, not all possible failures.
+
+| Quality | Measurable result and method, or why not applicable |
+|---|---|
+| Speed | **Not applicable as a release target**, because the input sets no latency target and deployment is unknown (D-18; A-5, unreviewed). Timings may be reported as information, not pass/fail. No numeric latency target is approved. |
+| Reliability and correctness | **100% of the required suite passes, zero failed tests** on the exact candidate in the RULES §5 clean environment and isolated network namespace; run `node --test` from the worktree top. Exercise all Must and Should criteria in §6, including restart, live collision, re-share and selective revocation (R-21–39, R-47). This is a test gate, not a production uptime percentage. Availability/SLO and recovery-time target: **not applicable**, because no deployed service or target is specified; restart loses notes and links (A-4). |
+| Security | Verify **one** matching key header, **zero** successful deletes for each missing/wrong/repeated/unusable-key case and the exact 401 body/challenge (R-3–8, R-14, R-68–69; D-1, D-2, D-12, D-16). Review the chosen SHA-256 and `timingSafeEqual` comparison (R-6); it does not establish constant time for all surrounding code (RESEARCH O-B4). A share token is **32 random bytes / 43 base64url characters** (D-6, R-23), with currently live collisions redrawn (D-5, R-31); exercise deterministic collisions and exact token matching. Unusable-key tests use only throwaway values. No rate limit or lockout is specified (D-17). |
+| Privacy | For each of the **three** share response directives, verify exact values on GET, HEAD, OPTIONS, wrong method and malformed path, including the before-routing rule (R-36–38; D-13/D-14): `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex`. Verify a share response has **only three** fields `{id,text,tags}` and no second note (R-24; D-7). These are directives and content limits, not proof that external copies or previews are erased (§8; D-13). |
+| Accessibility | **Not applicable to a UI conformance target**, because the product input specifies an HTTP API and no screens or browser interface (§5; A-2). API responses can be tested for their specified status, headers and JSON shapes (§6); this is not a WCAG claim. |
+
+The product does not specify a throughput, availability percentage, maximum recovery time, browser accessibility grade or number of users. None is a target inferred from this table. **0 known advisories at build time is not established:** RESEARCH O-B16 reports zero matching advisories at its dated query, 2026-12-10T23:44Z; this draft has not rerun it and RULES §5 does not authorize `npm audit`. No claim about later advisories follows.
+
+## 12. Constraints
+
+- **Existing product and stack.** Node 22 in `.github/workflows/ci.yml`, ESM and Express declared in `package.json`; the lockfile pins Express 4.22.3 (RESEARCH O-B15). `makeApp()` owns a per-instance in-memory notes array and sequential counter; the existing routes are in `src/server.js:3–36`, and tests use `node:test` and loopback (`test/notes.test.js:1–9`). A-6 keeps the stack this cycle; no new dependency is in scope (RULES rule 17). Node 22 reaches end of life 2027-04-30 according to the dated source in RESEARCH O-B1; changing the platform is Later (A-6).
+- **Factory and repo rules.** `docs/` is the source of truth for product behavior (README.md:3). Other behavior stays as in code unless needed by the three changes (user answer A1:12; A-3, user's call not yet reviewed). Protected files and the user's documents change only as RULES §4 and D-11 permit. No product code before the gate; no deployment, publication or external live data (RULES rules 3, 7, 12, 15–17). Only vetted commands in the clean environment may run (§5); no `gh` in this trial (RULES §1).
+- **Where it runs.** The tested baseline is this machine and a network namespace with loopback only (RULES §5.2–5.4); the production host, OS, proxy, TLS configuration and load are unknown. The app listener has no host argument (`src/server.js:41`), so an operator-controlled boundary and HTTPS are assumed, not built or verified (A-5, urgent user call, not reviewed). One process has one in-memory store; other instances do not share it (A-4). No database migration is available (§8).
+- **Law.** No applicable jurisdiction, legal rule, personal-data classification or contractual obligation is identified in the input. None is assumed; the user must determine applicable duties for actual data and deployment (§16). Free-form notes and tags may contain personal data (§8).
+- **Licences.** RULES §5.1 records 68 locked packages: 65 MIT, 2 ISC, 1 BSD-3-Clause; RESEARCH source log identifies Express and related packages as MIT and qs as BSD-3-Clause, based on the lockfile. These are dependency licences, not the product's licence. No root licence file appears in the records worktree root listing at `d01813d`; the root `package.json` has no licence field. This does not prove the repository has no licence notice anywhere else, or grant reuse rights. Resolve product-code licensing before any reuse or distribution; no new package is proposed.
+- **Running cost.** No price or provider is specified. Hosting, traffic, external HTTPS and boundary operation are the user's responsibility (A-5; §9). The in-memory store and complete list have no specified count bound (A-3; DRIFT B17); usage and any metered costs depend on deployment. No spending is authorized by this spec.
 
 ## 13. — drafted in S5–S8
 
-## 14. Risks — drafted in S5–S8
+## 14. Risks and limits
+
+| Risk / limit | Evidence and consequence | Owner / decision |
+|---|---|---|
+| Boundary absent or wrong | Anyone reaching unkeyed `GET /notes` can read every note and anyone reaching share management can create/revoke links; a link alone does not constrain the whole server (A-3, D-3, A-5; §7). | **User/operator** provides and checks boundary and HTTPS; A-5 is urgent, unreviewed. Factory does not deploy or verify it. |
+| Shared key weak, leaked or unmanageable per person | Delete guard has no rate limit, lockout or failed-attempt log; possession grants deletion. Invalid settings fail closed; rotation requires restart and destroys in-memory data (D-1, D-2, D-16, D-17; A-4). | **User/operator** chooses and distributes a strong key and controls reachability (§16). No individual holder revocation. |
+| Link forwarded, leaked or copied | A token in a URL can appear in logs, history or previews; headers do not recall copies. Revoked values are forgotten and could recur on a new draw with negligible, nonzero probability (D-5, D-13; RESEARCH O-B11). | **User/operator and link sender** control distribution and outside logs; **builder** meets D-5/D-13 and §6. |
+| Note or share lost on restart | No persistent store; restart or a restart-based deploy empties notes and live links, IDs start again (A-4; §8). | **User/operator** decides whether that loss is acceptable before deployment; **factory** documents it, does not deploy. |
+| Existing malformed input and parser limit | String/null tags and `tags[toString]` retain the observed 500 behavior under A-3/D-15; error detail may expose paths in the observed environment. Observed qs truncation beyond 1000 parameters can widen AND results (RESEARCH O-B8/O-B9). | **User** reviews A-3 (unreviewed) and Later choices; **builder** preserves only the specified baseline and uses status-only D-15 tests. |
+| No bounded store or list | The process holds notes in memory and lists all of them; no specified note-count or pagination limit (DRIFT B17; A-3). | **User/operator** manages workload and costs; a bounded store/list is Later (§4). |
+| Malformed share paths and route errors | Express can throw before a handler on malformed percent encoding (RESEARCH O-B13). D-14 chooses a 404 without stack on the three new routes; old routes keep their errors. | **Builder/tester** verifies both pre-handler and injected-handler errors, D-13 headers, and no old-route change (R-36–38). |
+| Expiring support / dependencies | Node 22 end of life is 2027-04-30 (RESEARCH O-B1); the advisory query's zero result was dated, not a permanent guarantee (O-B16). | **User/operator** plans a later runtime upgrade (A-6); **supervisor** decides and vets any dependency/CI changes under RULES. |
+| Personal data and legal duties | Notes/tags can contain personal information; API deletion cannot recall external copies and logs (D-13; §8). No jurisdiction is known (§12). | **User/operator** determines applicable obligations and handles external copies; factory does not give a legal determination. |
+| Product licence unknown | Root listing and package metadata do not identify a product licence (§12); dependency licences do not grant product-code rights. | **User/rightsholder** establishes permission and licence before reuse/distribution. |
+
+A-2, A-3 and A-5 are user calls not yet reviewed. Risk acceptance is not inferred from drafting this table.
 
 ## 15. — drafted in S5–S8
 
-## 16. What only the user can do — drafted in S5–S8
+## 16. What the build needs and what only the user can do
+
+“Available here” means proved in the cited local observation, not guaranteed on another host. A named fake is never a live credential or personal record. The factory's clean environment and exact command conditions are in RULES §5 and take precedence over README's bare install command.
+
+| Need | Status | Evidence / use |
+|---|---|---|
+| Node 22 and npm | **Available here:** Node v22.24.0 and npm 10.9.9; `node --version` and `npm --version` were run in this worktree's clean HOME for S6. | CI names Node 22; RULES §5.2 names paths and environment. A-6 keeps the stack. |
+| `node:test`, local HTTP client and loopback | **Available here:** built into the named Node runtime; baseline tests use `node:test`, `fetch`, and port 0 (`test/notes.test.js:1–9`). | RULES §5.4 records a prior baseline of 3 passing tests; that run is not an S6 rerun. |
+| Browser for end-to-end testing | **None required by this API-only scope:** no screen is specified (§5). | The existing Node test runner and loopback HTTP calls stand in for a browser. If a future acceptance walk needs a browser, supervisor must arrange namespace access (RULES §5.3). |
+| Clean HOME, temporary directory and empty npm configs | **Available here:** this worktree's factory-provided `/root/work/tsf-wt/home/3-02-astra`, `tmp/` and `npmrc-global-empty` are supplied by the run brief. | Use the exact RULES §5.2 environment; no real credentials or user npm config. Their contents were not inspected for this S6 draft. |
+| Network isolation | **Available here by prior factory check:** RULES §5.3 records that the supervisor successfully created a fresh namespace and enabled loopback. | It was not re-tested in S6; run the vetted tests inside it, with no live services. |
+| Packages | **Available through a named source, not proved installed in this worktree:** lockfile and `https://registry.npmjs.org/` (RULES §5.1). | Restricted `npm ci --ignore-scripts --no-audit --no-fund --no-update-notifier` outside namespace, clean environment, only after vetting; registry availability not tested now. |
+| `WORKSPACE_KEY` for tests | **Named fake:** `tsf-local-3-02-astra` only after the ticket implements the setting (RULES §5.2). | Use isolated test values; cases for unset/empty/invalid and duplicate headers need no real user key (D-1, D-2, D-16). The production key is **from the user**, not read by the factory. |
+| `PORT` for a local server | **From the supervisor when needed:** an assigned digits-only port (RULES §5.1–5.2); not assigned for this draft. | Tests use port 0 for isolated app instances. No live server was started in S6. |
+| Database, external API, paid account, API key or webhook | **None required** by the input and current code (README.md:11; §10). | Do not use production credentials, sign up or create paid resources (RULES rules 4–7). |
+| Test notes, tags and share tokens | **Named fake:** synthetic local strings and deterministic test-generated random bytes where injection is needed; no personal records (RULES rule 7; D-6, R-31). | The final route must use Node's cryptographic randomness; test fakes prove edge cases, not token entropy. No real data migration is run. |
+| Product assets / design files | **None required** by the specified API-only product (§5; DRIFT:195). | No image, visual design or client application is specified. |
+| Public address, TLS certificate and access boundary | **From the user/operator**, not available or verified here. | A-5 assumes public HTTPS and only the share path externally; the factory neither purchases nor configures them. The client adds the server's public origin to the relative returned path (D-4). |
+| Repo licence / distribution permission | **From the user/rightsholder:** no root licence file or root licence field identified (§12). | Licence of product code and permission to distribute are not established. |
+
+### Steps only the user/operator can do
+
+1. **Review A-2, A-3 and especially urgent A-5.** Decide who uses the product and whether to keep open workspace endpoints behind an enforceable boundary, choose the keyed alternative, or choose another scope. Until an actual boundary is in place, a reader who can reach the workspace API can list all notes (§7; D-3). The factory cannot establish that A-5 is true.
+2. **Arrange and verify the boundary and HTTPS.** Restrict workspace routes to the intended workspace callers and expose only the intended public share route over HTTPS as A-5 assumes; consider internal key transport too. Provide the public origin to link senders (D-4). The factory does not configure or deploy infrastructure (RULES rule 3).
+3. **Choose, set and distribute the real workspace key securely.** D-17 advises a random key of at least **32 characters**, held only by people who delete; this is guidance, not an enforced minimum. D-16 permits printable ASCII 0x21–0x7E with spaces only between characters; unusable settings fail closed with the D-1 warning. Decide how recipients get the key and handle leakage; there is no per-person key revocation or rate limit (D-2, D-17). Never send the actual value to the factory.
+4. **Decide on data and rollout.** A deployment that restarts the process empties all notes and links; a new process starts with ID 1 (§8; A-4). Decide whether this is acceptable and how to preserve any data outside this product before the user performs an upgrade. Old delete clients must send the key. The factory will not access real notes or deploy (RULES rules 3, 7).
+5. **Determine personal-data and legal obligations** for actual notes, copies, logs, jurisdiction and users; no legal applicability is decided here (§8, §12). Decide external log retention and how to handle copies and previews; revocation cannot recall them (D-13).
+6. **Resolve product-code licence and distribution permission** with the rightsholder (§12), and plan Node 22's later upgrade (A-6). Only the user merges the default branch or deploys (RULES rules 1, 3); this specification is not a deployment authorization.
 
 ## 17. Glossary
 
