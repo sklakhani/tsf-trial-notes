@@ -246,3 +246,17 @@ Affects: SPEC 7.3, 14, 16.
 Whose call: supervisor
 Reviewed: not yet
 Applied: not yet
+
+## D-18   2026-12-11T03:10Z   run 3, S6 (Astra's question)
+About: Whether the specification sets a speed target. The input sets none. Astra proposed: "95% of 100 sequential GET /notes requests with 100 short notes complete within 100 ms, measured on the factory machine inside the clean network namespace".
+Why it matters: A target becomes a requirement the build must prove. One measured on the factory machine says little about where the user will run the product.
+Options: A. Speed: not applicable, because the input sets no target, the deployment is unknown (A-5), and the three changes add only a hash, a comparison and a map lookup per request. The build may report the timings it observes, for information only. B. Astra's proposed target, as a Should requirement. C. A looser smoke bound (for example, each request under one second in the tests).
+Chosen: A.
+Why: It invents no requirement the user did not ask for (rule 13), and nothing in this cycle makes speed a risk.
+Recommended: A. Choose B if speed matters to you. Then say where the product runs, so the target can be measured there.
+If wrong: A target can be added in a later cycle with no rework.
+Consultant: not consulted.
+Affects: SPEC 11.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
