@@ -20,7 +20,7 @@ It is for whoever keeps notes in the workspace, for the operator who runs the se
 
 ## 2. Users and roles
 
-There are three kinds of caller (A-2, option 1, the user's call, not yet reviewed). There are no accounts: "no statement or code about payment, accounts or sign-in exists" (`tsf/spec/DRIFT.md:195`). The server tells callers apart only by what a request carries: the matching key on `DELETE /notes/:id` (`docs/product.md:8`), or a token in `/share/<token>` (`docs/product.md:15`). It does not know who sends a request.
+There are three kinds of caller (A-2, option 1, a model the supervisor inferred from the routes; the people it means are the user's to say). There are no accounts: "no statement or code about payment, accounts or sign-in exists" (`tsf/spec/DRIFT.md:195`). The server tells callers apart only by what a request carries: the matching key on `DELETE /notes/:id` (`docs/product.md:8`), or a token in `/share/<token>` (`docs/product.md:15`). It does not know who sends a request.
 
 | Role | Who | What it may do | What it holds |
 |---|---|---|---|
@@ -524,7 +524,7 @@ These are changed by a ticket after the gate (rule 15; D-11).
 **R-54 (Should): `docs/product.md` describes the built product.** D-11; `README.md:3`.
 - **R-54.1** Given the changes are merged, when `docs/product.md` is diffed against the baseline, then the diff shows only section 3's changes 2 to 5, word for word.
 
-**R-55 (Should): `README.md` names the one secret.** D-11; DRIFT M08.
+**R-55 (Should): `README.md` names the one configured secret.** D-11; DRIFT M08.
 - **R-55.1** Given the change is merged, when `README.md` is diffed against the baseline, then the diff shows only section 3's change 1, word for word.
 
 ### 6.6 Later (recorded, not built)
@@ -569,11 +569,11 @@ Every criterion in this section is **illustrative**. It depends on a decision no
 
 ## 7. Accounts and access
 
-Throughout §§7–9, A-2, A-3 and A-5 are the user’s calls, not yet reviewed.
+Throughout §§7–9, A-3 and A-5 are the user's calls, not yet reviewed; A-2 is the supervisor's model of the roles.
 
 ### 7.1 Accounts and sign-in
 
-Sign-up and sign-in are not applicable: the input and existing application have no account, user record, login or session (`src/server.js:3–36`; DRIFT B14 and “no statement or code about payment, accounts or sign-in” at DRIFT:195; A-2, the user's call, not yet reviewed). There is no account recovery, per-user role administration or account deletion. The workspace key is a shared delete credential, not an identity; the share token is a bearer capability, not a login (docs/product.md:8,15–16; D-2, D-6). Roles below describe access, not authenticated identities; one person can occupy more than one role (A-2, the user's call, not yet reviewed; S4 ruling 1 item 9).
+Sign-up and sign-in are not applicable: the input and existing application have no account, user record, login or session (`src/server.js:3–36`; DRIFT B14 and “no statement or code about payment, accounts or sign-in” at DRIFT:195; A-2). There is no account recovery, per-user role administration or account deletion. The workspace key is a shared delete credential, not an identity; the share token is a bearer capability, not a login (docs/product.md:8,15–16; D-2, D-6). Roles below describe access, not authenticated identities; one person can occupy more than one role (A-2; S4 ruling 1 item 9).
 
 ### 7.2 Access by route
 
@@ -587,7 +587,7 @@ This table assumes A-5 option 1, which is **the user's urgent, unreviewed call**
 | `POST /notes/:id/share` create/retrieve link | Yes | Yes | Yes with API access | Boundary denies | Existing note; no key under D-3; repeat returns live link (D-3–D-5, D-8) |
 | `DELETE /notes/:id/share` revoke link | Yes | Yes | Yes with API access | Boundary denies | Live link; no key under D-3 (D-3, D-8) |
 | `GET /share/:token` read note | With live token | With live token | With live token and route access | With live token, if boundary exposes route | Exact issued token; one note read-only (D-6, D-7) |
-| Start, stop or restart; set `PORT` and `WORKSPACE_KEY` | No operator authority implied | No operator authority implied | Yes | No operator authority implied | Control of process environment (A-2, user's call not yet reviewed; D-1) |
+| Start, stop or restart; set `PORT` and `WORKSPACE_KEY` | No operator authority implied | No operator authority implied | Yes | No operator authority implied | Control of process environment (A-2; D-1) |
 | Establish boundary and HTTPS | No operator authority implied | No operator authority implied | Yes, externally | No operator authority implied | Operator infrastructure; factory does not configure it (A-5, user's call not yet reviewed) |
 | Rotate key | No operator authority implied | Cannot individually revoke another holder's copy | Yes, change setting and restart | No operator authority implied | Restart empties notes and links (D-2; A-4) |
 
@@ -607,7 +607,7 @@ The boundary column is an assumption about the operator's configuration, **not**
 
 ### 8.1 Entities and fields
 
-There are no user, account, session, payment or database entities in this cycle (A-2 and A-3, the user's calls, not yet reviewed; DRIFT:195; README.md:11). “Personal?” below means the value can contain or expose personal information depending on use; the input does not classify actual note contents or decide a legal category. Retention in the app means process memory, not copies made elsewhere (A-4; D-13).
+There are no user, account, session, payment or database entities in this cycle (A-2; A-3, the user's call, not yet reviewed; DRIFT:195; README.md:11). “Personal?” below means the value can contain or expose personal information depending on use; the input does not classify actual note contents or decide a legal category. Retention in the app means process memory, not copies made elsewhere (A-4; D-13).
 
 | Entity / field | Type and meaning | Personal? | Kept and deleted |
 |---|---|---|---|
@@ -654,7 +654,7 @@ The product's own interface is HTTP JSON, not an external integration. Its route
 
 ## 11. Quality
 
-**Evidence and targets.** Both Must and Should in §6 are required this cycle; TRACE links each to criteria. Figures below are existing criteria or decisions, not invented service-level commitments. A-2, A-3 and A-5 remain the user's calls, not yet reviewed. A test result proves only the exercised cases, not all possible failures.
+**Evidence and targets.** Both Must and Should in §6 are required this cycle; TRACE links each to criteria. Figures below are existing criteria or decisions, not invented service-level commitments. A-3 and A-5 remain the user's calls, not yet reviewed. A test result proves only the exercised cases, not all possible failures.
 
 | Quality | Measurable result and method, or why not applicable |
 |---|---|
@@ -909,11 +909,11 @@ x10's predicate results are confirmed in the build by R-36.5's review and a test
 - No pagination; where the JSON parser runs, including `POST /notes` and old routes, a JSON body over 102,400 bytes is refused with 413 (R-51). The three share routes and paths under `/share/` do not parse bodies (D-21, D-23). Notes have no timestamps (§8).
 - Frozen weaknesses include observed malformed tags 500 (DRIFT B05; R-48/R-49), `X-Powered-By` (B13; R-52), and open create/list (B14); ids use `Number()`, so `0x7` identifies note 7 (B11; R-13/R-34). Do not downgrade body-parser 1.20.9 or path-to-regexp 0.1.13: each is the exact fix release for a cited 2026 high-severity advisory (RESEARCH O-B16).
 
-A-2, A-3 and A-5 are user calls not yet reviewed. Risk acceptance is not inferred from drafting this table.
+A-3 and A-5 are the user's calls, not yet reviewed. Risk acceptance is not inferred from drafting this table.
 
 ## 15. Acceptance plan
 
-This plan maps **every Must and Should criterion in §6** to evidence; Later R-56–R-67 is recorded but is not built or accepted in this cycle. Must and Should are both required (§6). The acceptance plan is not evidence that any test has run. A-2, A-3 and A-5 remain the user's calls, not yet reviewed. “Test” means `node:test` on the exact candidate under RULES §5; “review” means a named person inspects the exact candidate and records a finding, not a test. Record each criterion separately in TRACE's tests and result columns, including a dated reviewer and evidence for a review; do not mark a whole row pass when one criterion lacks evidence.
+This plan maps **every Must and Should criterion in §6** to evidence; Later R-56–R-67 is recorded but is not built or accepted in this cycle. Must and Should are both required (§6). The acceptance plan is not evidence that any test has run. A-3 and A-5 remain the user's calls, not yet reviewed. “Test” means `node:test` on the exact candidate under RULES §5; “review” means a named person inspects the exact candidate and records a finding, not a test. Record each criterion separately in TRACE's tests and result columns, including a dated reviewer and evidence for a review; do not mark a whole row pass when one criterion lacks evidence.
 
 ### 15.1 Test setup and method key
 
@@ -1060,8 +1060,8 @@ There is **no runtime outside service** to fake or call (README.md:11; §10). np
 
 ### Steps only the user/operator can do
 
-1. **Review A-2, A-3 and especially urgent A-5.** Decide who uses the product and whether to keep open workspace endpoints behind an enforceable boundary, choose the keyed alternative, or choose another scope. Until an actual boundary is in place, a reader who can reach the workspace API can list all notes (§7; D-3). The factory cannot establish that A-5 is true.
-2. **Choose a host and process manager; run one process; arrange and verify the boundary and HTTPS.** Restrict workspace routes to the intended workspace callers and expose only the intended public share route over HTTPS as A-5 assumes; consider internal key transport too. Publish the server’s public address to workspace callers, who prefix it to `/share/<token>` (D-4). Forward only `GET` and `HEAD` to the share route through the public boundary, and refuse everything else. The app matches the path prefix `/share/` without regard to case, then decodes the token segment and accepts a trailing slash (D-6, D-13). The proxy should refuse any request whose path contains a dot segment (`.` or `..`), an encoded separator (`%2F`, `%5C`) or an encoded dot (`%2E`), so that the path the proxy checks is the path the app routes. It should then forward only paths that start with `/share/`, without regard to case, followed by a single segment and at most a trailing slash. How to configure that is the operator's, and must be verified on the deployed proxy. Check from outside: `GET /notes`, `GET /Notes`, `GET /%6Eotes`, `GET /share/../notes`, `GET /share/%2E%2E/notes` and `GET /share/..%2Fnotes` are refused; `POST /notes/1/share` is refused; `GET /share/<token>`, `GET /SHARE/<token>`, `GET /share/<token>/`, `GET /share/<token with one letter percent-encoded>` and `HEAD /share/<token>` answer as the app does (200, the note or an empty body). The factory does not configure or deploy infrastructure (RULES rule 3).
+1. **Review A-3 and especially urgent A-5**, and say if the roles of A-2 do not match the people you mean. Decide whether to keep open workspace endpoints behind an enforceable boundary, choose the keyed alternative, or choose another scope. Until an actual boundary is in place, a reader who can reach the workspace API can list all notes (§7; D-3). The factory cannot establish that A-5 is true.
+2. **Choose a host and process manager; run one process; arrange and verify the boundary and HTTPS.** Restrict workspace routes to the intended workspace callers and expose only the intended public share route over HTTPS as A-5 assumes; consider internal key transport too. Publish the server’s public address to workspace callers, who prefix it to `/share/<token>` (D-4). Forward only `GET` and `HEAD` to the share route through the public boundary, and refuse everything else. Forward the path byte for byte, without decoding or normalising it. The app matches the path prefix `/share/` without regard to case, then decodes the token segment and accepts a trailing slash (D-6, D-13). The proxy should refuse any request whose path contains a dot segment (`.` or `..`), an encoded separator (`%2F`, `%5C`) or an encoded dot (`%2E`), so that the path the proxy checks is the path the app routes. It should then forward only paths that start with `/share/`, without regard to case, followed by a single segment and at most a trailing slash. How to configure that is the operator's, and must be verified on the deployed proxy. Check from outside: `GET /notes`, `GET /Notes`, `GET /%6Eotes`, `GET //notes`, `GET /%73hare/<token>`, `GET /share/../notes`, `GET /share/%2E%2E/notes` and `GET /share/..%2Fnotes` are refused; `POST /notes/1/share` and `POST /share/<token>` are refused; `GET /share/<token>`, `GET /SHARE/<token>`, `GET /share/<token>/`, `GET /share/<token with one letter percent-encoded>` and `HEAD /share/<token>` answer as the app does (200, the note or an empty body), each with the three D-13 headers. The factory does not configure or deploy infrastructure (RULES rule 3).
 3. **Choose, set and distribute the real workspace key securely.** D-17 advises a random key of at least **32 characters**, held only by people who delete; this is guidance, not an enforced minimum. D-16 permits printable ASCII 0x21–0x7E with spaces only between characters; unusable settings fail closed with the D-1 warning. Decide how recipients get the key and handle leakage; there is no per-person key revocation or rate limit (D-2, D-17). Never send the actual value to the factory.
 4. **Decide on data and rollout.** A deployment that restarts the process empties all notes and links; a new process starts with ID 1 (§8; A-4). Before deploying, save what you need from `GET /notes`; decide whether the data loss is acceptable and how to preserve data outside this product. Old delete clients must send the key. The factory will not access real notes or deploy (RULES rules 3, 7).
 5. **Decide the product licence and any legal or retention duties; determine personal-data and legal obligations** for actual notes, copies, logs, jurisdiction and users; no legal applicability is decided here (§8, §12). Decide external log retention and how to handle copies and previews; revocation cannot recall them (D-13).
