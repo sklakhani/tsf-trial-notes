@@ -54,7 +54,7 @@ Agents created: **0** against a plan of 0. One question asked (A-1) and answered
 | 2026-12-11 | 3 | S2 | Decision panel seat C | codex / gpt-6.1-terra, high | 6bd56d5a-a6d0-458f-a6c5-f1bdd28b9c22 | archived after its report | 1 turn |
 | 2026-12-11 | 3 | S4 | s4check (checker in Grok's seat) | codex / gpt-6.1-terra, high | 84de60ed-955c-40b7-9c66-190a0ad0149b | archived after S4 closed | key, check, three delta checks; 5 turns |
 | 2026-12-11 | 3 | S5 | s5check (checker in Grok's seat) | claude / sonnet, high | a25f4cea-91f0-4a8f-9ebf-95a9d238365d | archived after S5 closed | key, check, two delta checks; 4 turns |
-| 2026-12-11 | 3 | S6 | s6check (checker in Grok's seat) | claude / sonnet, high | 60817e86-0718-4aee-b370-c17118004fbb | | |
+| 2026-12-11 | 3 | S6 | s6check (checker in Grok's seat) | claude / sonnet, high | 60817e86-0718-4aee-b370-c17118004fbb | archived after S6 closed | key, check, three delta checks; 5 turns |
 | 2026-12-11 | 3 | S7 | s7check (checker in Grok's seat) | codex / gpt-6.1-terra, high | b1f90cec-d922-413c-9947-ef7f32bd9bd0 | | |
 | 2026-12-11 | 3 | S8 | s8check (checker in Grok's seat) | claude / sonnet, high | 73b1a655-41a6-4d44-b5ef-655f0cded174 | | |
 | 2026-12-11 | 3 | S7 | Decision panel 2 seat A (Q1 token form, Q2 test seams, Q3 error placement) | claude / opus, high | 5700ff8b-c5a5-4ce1-b52d-f22718306d47 | archived after its report | 1 turn |
