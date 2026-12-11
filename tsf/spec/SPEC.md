@@ -188,7 +188,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
   - the notes and links that exist;
   - the request;
   - the exact status and body that can be observed.
-- "A server started with `WORKSPACE_KEY=k`" means `makeApp()` (`src/server.js:3`) running with that environment, or `node src/server.js` where startup output matters.
+- "A server started with `WORKSPACE_KEY=k`" means `makeApp` (`src/server.js:3`) given the key `k` as its option (D-20; `makeApp` never reads the environment), or `node src/server.js` started with `WORKSPACE_KEY=k` in its environment where startup output matters. "A server with `WORKSPACE_KEY` unset" means `makeApp` given no key.
 - "Note 1 `{"text": "one", "tags": ["a"]}`" means a note created by `POST /notes` with that body on that server, which received id 1.
 - An observed example promises that example, and nothing broader.
 

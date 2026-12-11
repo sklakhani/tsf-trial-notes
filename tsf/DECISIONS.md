@@ -260,3 +260,45 @@ Affects: SPEC 11.
 Whose call: supervisor
 Reviewed: not yet
 Applied: not yet
+
+## D-19   2026-12-11T03:50Z   run 3, S7 (decision panel 2, Q1)
+About: How a share link is represented and resolved: one of the three technical decisions hardest to change later.
+Why it matters: Every link that has been sent depends on it. Changing it later breaks those links.
+Options: A. An opaque token of 32 random bytes (base64url) in a per-app-instance in-memory `Map` of live tokens (token → note id), looked up by the exact string. B. A stateless signed token (an HMAC of the note id), revoked through a deny-list. C. A UUID v4 in the same map.
+Chosen: A. It must be a real `Map`, never a plain object, because a token such as `__proto__` must not reach object properties. The note's own link is found through a second index (note → token) behind one link/unlink helper used by create, revoke and note deletion, or by a scan; the two are kept consistent. The token is never stored on the note object, because the open `GET /notes` returns that object. The reply `{id, text, tags}` is built explicitly.
+Why: Decision panel 2, unanimous (tsf/checks/panel/decision-2/RULING.md). B contradicts R-23.1 (no part derived from the note id) and D-5 (revoked tokens not remembered). It would also let an old token open another note after a restart, because ids restart at 1. C contradicts D-6 and R-21.1.
+Recommended: A.
+If wrong: Changing the token form invalidates every link that has been sent.
+Consultant: not consulted.
+Affects: SPEC 13; R-21 to R-35.
+Whose call: panel
+Reviewed: 2026-12-11: decision panel 2, unanimous A
+Applied: not yet
+
+## D-20   2026-12-11T03:50Z   run 3, S7 (decision panel 2, Q2)
+About: How the app receives its workspace key and its random source, so that tests can control both.
+Why it matters: It fixes the interface of `makeApp`, which tests and any embedding code call.
+Options: A. `makeApp(options)` takes the key, a random-bytes function and, for fault injection, the link store, as explicit options. `makeApp` never reads the environment. Only the entry block (`src/server.js:39`) reads `WORKSPACE_KEY`, prints the D-1 warning and passes the key in. `makeApp()` with no key behaves as an unset key. B. The same options, but `makeApp` reads `process.env.WORKSPACE_KEY` when the key option is omitted. C. No options: the environment is read per request, and tests change `process.env` and stub `crypto`.
+Chosen: A, by majority (2 to 1). The D-1/D-16 validation runs inside `makeApp` on the option value; only printing the warning is the entry block's. The default random source is `crypto.randomBytes`. SPEC section 6's sentence on "a server started with `WORKSPACE_KEY=k`" is reworded to match (supervisor's edit in S7, checked).
+Why: Decision panel 2 (tsf/checks/panel/decision-2/RULING.md). RULES §5.2 sets `WORKSPACE_KEY` in the test environment, so under B a bare `makeApp()` in a test would silently get a key, and a test for an unset key would depend on the shell. C is global and fragile.
+Recommended: A.
+If wrong: An embedding caller that expects the environment to be read gets deletes disabled. That fails safe (D-1).
+Consultant: not consulted.
+Affects: SPEC 6 (preamble), 13, 15, 16; every test.
+Whose call: panel
+Reviewed: 2026-12-11: decision panel 2, A by 2 to 1
+Applied: not yet
+
+## D-21   2026-12-11T03:50Z   run 3, S7 (decision panel 2, Q3)
+About: Where errors on the three new routes are caught (D-14), so that old routes keep their present error behaviour (A-3).
+Why it matters: The wrong place either leaks stacks on the public route or changes old routes.
+Options: A. The D-13 header middleware runs first, for every request under `/share/`. Then the three routes sit in their own router, mounted before the JSON body parser, with its own error handler at the end. B. The routes sit beside the old ones, and one app-level handler classifies errors by path and method. C. A try/catch in each handler.
+Chosen: A. Handlers stay synchronous, because Express 4 does not catch rejected promises. Before section 13 is final, a throwaway experiment settles the recalled Express behaviour on which A rests, and its results are recorded. The experiment: a decode error on the router's own patterns reaches its error handler; `OPTIONS` answers from the sub-router; old routes keep their 400 and 500 pages. The edges to state are the bare `/share` path, and a wrong method on `/notes/%E0%A4%A/share`.
+Why: Decision panel 2, unanimous (tsf/checks/panel/decision-2/RULING.md). C cannot see the router's decode error. B re-implements Express's matching, and a mismatch either changes old routes or leaks a stack.
+Recommended: A. If the experiment shows the router's handler does not receive the decode error, return here: B with path-only classification.
+If wrong: A local change in one file.
+Consultant: not consulted.
+Affects: SPEC 13; R-36 to R-39.
+Whose call: panel
+Reviewed: 2026-12-11: decision panel 2, unanimous A
+Applied: not yet
