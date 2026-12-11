@@ -56,8 +56,8 @@ There are three kinds of caller (A-2, option 1, the user's call, not yet reviewe
 | D08 | The tag filter matches **every** listed tag (`docs/product.md:12`) | Matches **any** (`src/server.js:23–24`) | The code changes to match (section 6.2) |
 | D10–D12 | F3: create, read and revoke a share link (`docs/product.md:15–17`) | Not built | Built (section 6.3) |
 | M08 | `README.md:11` "no secrets" against `docs/product.md:8`'s key | — | `README.md` changes (below) |
-| B11, B12, B14, B16, B18 | Not mentioned | Built behaviour no document mentions | Changed by design, and only as far as the three changes need: a missing key answers 401 before a missing note's 404 (B11; D-2); three new routes (B12); `DELETE` now needs the key (B14); the D-1 warning line at startup (B16); `makeApp` takes options (B18; D-20) |
-| The other B rows (B01–B10, B13, B15, B17) | Not mentioned | Built behaviour no document mentions | Kept as it is (A-3, the user's call, not yet reviewed; section 6.4) |
+| B04, B07, B11, B12, B14, B16, B18 | Not mentioned | Built behaviour no document mentions | Changed by design, and only as far as the three changes need: under `/share/` only, a malformed or oversized JSON body no longer answers 400 or 413, because the parser does not run there (B04, B07; D-23); a missing key answers 401 before a missing note's 404 (B11; D-2); three new routes (B12); `DELETE` now needs the key (B14); the D-1 warning line at startup (B16); `makeApp` takes options (B18; D-20) |
+| The other B rows (B01–B03, B05, B06, B08–B10, B13, B15, B17), and B04 and B07 outside `/share/` | Not mentioned | Built behaviour no document mentions | Kept as it is (A-3, the user's call, not yet reviewed; section 6.4) |
 
 **Changes the documents need.** Each lands with the ticket that builds what it describes, as that ticket's first commit (D-26; rule 15; D-11; R-54, R-55). The wordings below are the specification's. The Builder copies them exactly, and a reviewer checks them by diff.
 
@@ -70,10 +70,10 @@ There are three kinds of caller (A-2, option 1, the user's call, not yet reviewe
 2. **`docs/product.md`, after line 8** (the sentence on the key), with the delete-key ticket. Insert this line:
 
    ```
-   - If `WORKSPACE_KEY` is unset, empty, has leading or trailing spaces, or has a character outside printable ASCII (a space is allowed only between characters), every delete that reaches the route returns 401 and the server prints one warning at startup. A request carrying the header more than once returns 401. Every 401 carries `WWW-Authenticate: Workspace-Key realm="notely"` and the body `{"error": "unauthorized"}`. Without the right key, a missing note also returns 401.
+   - If `WORKSPACE_KEY` is unset, empty, has leading or trailing spaces, or has a character outside printable ASCII (a space is allowed only between characters), every delete that reaches the route returns 401 and the server prints one warning at startup. A delete that reaches the route carrying the header more than once returns 401. Every 401 carries `WWW-Authenticate: Workspace-Key realm="notely"` and the body `{"error": "unauthorized"}`. Without the right key, a missing note also returns 401.
    ```
 
-3. **`docs/product.md`, after line 12** (the AND rule). No ticket changes the behaviour; this line lands with the tag ticket. Insert:
+3. **`docs/product.md`, after line 12** (the AND rule), with the tag ticket. The parsing this line describes is unchanged (D-9). Insert:
 
    ```
    - The `tags` list is read as given: split on commas and lowercased, not trimmed; an empty piece asks for the empty tag, so `?tags=a,` matches only notes carrying both `a` and the empty tag. An empty `tags` means no filter.
@@ -88,7 +88,7 @@ There are three kinds of caller (A-2, option 1, the user's call, not yet reviewe
 5. **`docs/product.md`, after line 17** (the three F3 bullets), with the share-link ticket. Insert:
 
    ```
-   - Anyone who can reach these routes may create or revoke a link. They are meant to sit behind the operator's boundary, which exposes only `GET /share/<token>` to the public. `{url}` is a path, `/share/<token>`, to be put after the server's public address; the token is 32 random bytes in base64url. A note has at most one live link: sharing it again returns the same url. Deleting a note revokes its link. Links live in memory and end on restart; a revoked token is forgotten and could only come back if the same random value were drawn again, which is negligible. An unknown or revoked link returns 404 `{"error": "not found"}`. Every response under `/share/` carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`; the answer to `POST /notes/:id/share` carries `Cache-Control: no-store`.
+   - Anyone who can reach these routes may create or revoke a link. They are meant to sit behind the operator's boundary, which exposes only `GET` and `HEAD` on `/share/<token>` to the public. `{url}` is a path, `/share/<token>`, to be put after the server's public address; the token is 32 random bytes in base64url. A note has at most one live link: sharing it again returns the same url. Deleting a note revokes its link. Links live in memory and end on restart; a revoked token is forgotten and could only come back if the same random value were drawn again, which is negligible. An unknown or revoked link returns 404 `{"error": "not found"}`. Every response under `/share/` carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`; the 201 and 200 answers to `POST /notes/:id/share` carry `Cache-Control: no-store`.
    ```
 
 ## 4. Scope
