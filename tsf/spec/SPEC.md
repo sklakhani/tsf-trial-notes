@@ -35,7 +35,39 @@ There are three kinds of caller (A-2, option 1, the user's call, not yet reviewe
 - Under D-3, creating and revoking links would then need the key too.
 - The workspace caller role would then collapse into the key holder.
 
-## 3. Baseline — drafted in S5–S8
+## 3. Baseline
+
+**What this version builds on.** The default branch `main` at `6483897296073e80c839399b5d5ac68f472f01cb` holds the whole product:
+
+| Path | What it is |
+|---|---|
+| `README.md` | How to run it. Line 3 names `docs/` as "the source of truth for product behaviour". Line 11 reads "No database: in-memory store, resets on restart. No external services, no secrets." |
+| `docs/product.md` | The product's behaviour: F1 notes, F2 tags (both "built"), F3 public share links ("planned, not built"). |
+| `src/server.js` | The whole app: `makeApp()` with three routes over an in-memory array, and the entry block that listens on `PORT`. |
+| `test/notes.test.js` | Three tests (create and list; one-tag filter; delete without a key). |
+| `package.json`, `package-lock.json` | Express 4.22.3 and its 67 dependencies; `npm start`, `npm test`. Protected (RULES §4). |
+| `.github/workflows/ci.yml` | One workflow on `pull_request`: `npm ci` and `npm test` on Node 22. Protected. |
+
+**Where the documents and the code disagree** (the audit, `tsf/spec/DRIFT.md`, with the user's choice of which side stands, A-1):
+
+| DRIFT row | The documents say | The code does | What this version does |
+|---|---|---|---|
+| D06 | Deleting needs `X-Workspace-Key` matching `WORKSPACE_KEY`; else 401 (`docs/product.md:8`) | Reads no key; deletes without one (`src/server.js:29–34`) | The code changes to match (section 6.1, and R-68, R-69) |
+| D08 | The tag filter matches **every** listed tag (`docs/product.md:12`) | Matches **any** (`src/server.js:23–24`) | The code changes to match (section 6.2) |
+| D10–D12 | F3: create, read and revoke a share link (`docs/product.md:15–17`) | Not built | Built (section 6.3) |
+| M08 | `README.md:11` "no secrets" against `docs/product.md:8`'s key | — | `README.md` changes (below) |
+| B01–B18 | Not mentioned | Built behaviour no document mentions | Kept as it is (A-3, the user's call, not yet reviewed; section 6.4) |
+
+**Changes the documents need**, made by the first ticket after the gate (rule 15; D-11; R-54, R-55):
+
+| File and place | From | To |
+|---|---|---|
+| `README.md:11` | "No database: in-memory store, resets on restart. No external services, no secrets." | "No database: in-memory store, resets on restart. No external services. One setting holds a secret: `WORKSPACE_KEY`, the key that allows deleting notes." |
+| `docs/product.md:8`, after the sentence on the key | — | "If `WORKSPACE_KEY` is unset, empty, has leading or trailing spaces, or has a character outside printable ASCII, every delete returns 401 and the server prints one warning at startup. A request carrying the header more than once returns 401. The 401 carries `WWW-Authenticate: Workspace-Key realm=\"notely\"` and the body `{\"error\": \"unauthorized\"}`. Without the right key, a missing note also returns 401." (D-1, D-2, D-12, D-16) |
+| `docs/product.md:14` | "## F3. Public share links (planned, not built)" | "## F3. Public share links (built)" |
+| `docs/product.md:15–17`, after the three bullets | — | "Anyone who can reach the API may create or revoke a link (the operator exposes only `GET /share/<token>` to the public). `{url}` is a path, `/share/<token>`, relative to the server's address; the token is 32 random bytes in base64url. A note has at most one live link: sharing it again returns the same url. Deleting a note revokes its link. Links live in memory and end on restart. An unknown, revoked or malformed link returns 404 `{\"error\": \"not found\"}`. Share responses carry `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`." (D-3 to D-8, D-13, D-14, A-4, A-5) |
+
+These wordings are the specification's. The Builder copies them exactly; a reviewer checks them by diff (R-54, R-55).
 
 ## 4. Scope
 
