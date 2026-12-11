@@ -62,7 +62,7 @@ Applied: not yet
 About: Where share links live. Notes are kept in memory and lost on restart (README.md:11: "No database: in-memory store, resets on restart."). The specification assumes share links are kept the same way, and lost on restart with the notes.
 Why it matters: A share link sent to someone stops working after any restart. That is already true of the note it points to.
 Options: 1. In memory, lost on restart. 2. A store that survives restarts (a database: new scope, and README says there is none).
-Chosen: Option 1. Tokens live in the same process memory as the notes and die with it; deleting a note revokes its link (D-8). So a token can never reach a different note, even though note ids start again at 1 after a restart (DRIFT B09). One server process only: a second process would have its own notes and links (a stated limit).
+Chosen: Option 1. Tokens live in the same process memory as the notes and die with it; deleting a note revokes its link (D-8). So an old token can reach a different note only if the same 256-bit value is drawn again: negligible, not zero (D-5), even though note ids start again at 1 after a restart (DRIFT B09). (Narrowed 2026-12-11 after Opus's S5 check, N-1, to agree with D-5.) One server process only: a second process would have its own notes and links (a stated limit).
 Why: README.md:11, and the freeze (A-3). The S2 consultant asked for the restart and id-reuse case to be explicit (tsf/checks/consultant/S2-report.md).
 Recommended: Option 1.
 If wrong: Persistence would be a new cycle (a database for notes as well).

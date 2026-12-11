@@ -13,7 +13,7 @@ About / Why it matters / Options / Chosen / Why / Recommended / If wrong / Consu
 About: What deleting a note does when the server was started without `WORKSPACE_KEY`, or with it set to an empty string. docs/product.md:8 says the header must match "the server's `WORKSPACE_KEY` env var", and does not say what happens when there is none.
 Why it matters: Today anyone can delete. After this change, an operator who has not set the key either loses the ability to delete, or keeps an open delete without knowing it.
 Options: A. Fail closed: every delete returns 401, the server still starts and prints one warning line that deletes are disabled. B. The server refuses to start without a non-empty key. C. Fail open: deletes need no key when none is set.
-Chosen: A. Fail closed: when `WORKSPACE_KEY` is unset or empty, every delete returns 401 and deletes nothing; the server still starts and prints one warning line that deletes are disabled. The line goes to standard error when the server starts, and reads: `notely: WORKSPACE_KEY is not set; deleting notes is disabled` (ruled 2026-12-11, at Opus's S4 question Q3). An empty value counts as unset, so an empty header can never match it.
+Chosen: A. Fail closed: when `WORKSPACE_KEY` is unset or empty, every delete returns 401 and deletes nothing; the server still starts and prints one warning line that deletes are disabled. The line goes to standard error when the server starts, and reads: `notely: WORKSPACE_KEY is not set or is not usable (no leading or trailing spaces, printable ASCII only); deleting notes is disabled` (ruled 2026-12-11, at Opus's S4 question Q3; reworded the same day after s5check's check, so that it is also true for a key that is set but unusable, D-16). An empty value counts as unset, so an empty header can never match it.
 Why: Decision panel 1, unanimous (tsf/checks/panel/decision-1/RULING.md). It is the document's own wording: no header can match a key that is not set (docs/product.md:8). The server keeps starting as it does today (src/server.js:39–41).
 Recommended: A. It matches the document's words (a missing or wrong key returns 401, and nothing can match an unset key), keeps creating and listing working (the freeze, A-3), and never deletes without a key. B stops a working product from starting at all; C silently keeps the drift the user asked to close.
 If wrong: Easy to change before or after the build: one condition at startup or in the handler.
@@ -181,7 +181,7 @@ Applied: not yet
 About: The response headers on `GET /share/:token`, a new route that people outside the workspace reach. Every response from that route, 200 and 404 alike, carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`. No robots.txt is added.
 Why it matters: A share link is a secret in a URL. Without these headers, a revoked note can live on in caches, the token can leak to other sites through the Referer header, and search engines may index the shared note. Google documents that blocking a URL in robots.txt keeps the crawler from ever seeing `noindex`, which is why no robots.txt is added (tsf/checks/S3/opus/research-b.md:416–469, fetched). Revocation cannot recall copies that others already made, such as a chat preview of the link (tsf/checks/S3/astra/research-a-c.md, Discord #1663): that is a limit to state, not to promise.
 Options: A. All three headers. B. None: the document does not ask for them. C. Only `no-store`.
-Chosen: A.
+Chosen: A. The headers are set before routing, for every request whose path is under `/share/`, whatever the method. So the answers Express gives on its own, `HEAD` (same status and headers as `GET`, empty body) and `OPTIONS` (200, `Allow: GET,HEAD`), carry them too, as does a 404 for a wrong method. (Ruled 2026-12-11 after Opus's S5 check, X7: `OPTIONS /share/T` was answered without the handler's headers.)
 Why: They are new behaviour on a new route, so the freeze does not cover them (A-3). They cost three lines. Each answers a failure seen in such products (S3).
 Recommended: A.
 If wrong: Easy to remove.
@@ -220,7 +220,7 @@ Reviewed: not yet
 Applied: not yet
 
 ## D-16   2026-12-11T01:55Z   run 3, S5 (from Opus's S5 key, U-1)
-About: A `WORKSPACE_KEY` that can never be matched. Node trims spaces around a header value before the app sees it (tsf/spec/RESEARCH.md, O-B5, ran), so a configured key with surrounding spaces never matches. A key with characters outside printable ASCII never matches either: the header arrives decoded as latin1 (`café` arrives as `cafÃ©`; ran by s5check, tsf/checks/S5/s5check/key.md). In both cases deleting is silently impossible.
+About: A `WORKSPACE_KEY` that can never be matched. Node trims spaces around a header value before the app sees it (tsf/spec/RESEARCH.md, O-B5, ran), so a configured key with surrounding spaces never matches. A key with characters outside printable ASCII does not match for any normal client either: the header arrives decoded as latin1 (`café` sent as UTF-8 arrives as `cafÃ©`; ran by s5check, tsf/checks/S5/s5check/key.md). Only a client that sent raw latin1 bytes could match it. In both cases deleting is, in practice, silently impossible.
 Why it matters: An operator could believe deletes are protected and working when no request can ever succeed.
 Options: A. The server treats a key with leading or trailing whitespace, or with any character outside printable ASCII (0x21–0x7E inside, spaces allowed only between), exactly like an unset key (D-1): it prints the D-1 warning line, and every delete answers 401. B. The server trims the configured key. C. Nothing in code; the operator's steps (section 16) say to use a key without surrounding spaces.
 Chosen: A, with the same warning line as D-1.
@@ -229,6 +229,20 @@ Recommended: A.
 If wrong: Easy to change.
 Consultant: not consulted.
 Affects: the delete-guard requirements; SPEC 5.2, 7, 16.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-17   2026-12-11T02:30Z   run 3, S5 (from both S5 checks)
+About: How strong the workspace key must be, and what limits apply to guessing it. Nothing in the input says so. The key is the only guard on deleting notes. There is no lockout, no rate limit, and no log of failed attempts (the app writes no request log: src/server.js, express/lib/application.js:647, read by Opus in the S5 check).
+Why it matters: A short key can be guessed by trying, and nothing would notice.
+Options: A. The code enforces nothing beyond D-16. The operator's steps (section 16) say to use a random key of at least 32 characters and to give it only to the people who delete. Section 7 states that there is no lockout, rate limit or failure log. B. The server refuses keys shorter than a minimum (new behaviour, and a second "unusable key" case). C. A rate limit on DELETE (new behaviour on an old route, beyond the freeze, and it needs a store or a dependency).
+Chosen: A.
+Why: It is the smallest. The freeze (A-3) and rule 17 rule out C. B adds a rule the user did not ask for, and section 16's advice covers the same risk.
+Recommended: A. Risk: an operator who ignores the advice sets a weak key. Choose B if you want the code to refuse short keys.
+If wrong: B is a small change.
+Consultant: not consulted.
+Affects: SPEC 7.3, 14, 16.
 Whose call: supervisor
 Reviewed: not yet
 Applied: not yet
