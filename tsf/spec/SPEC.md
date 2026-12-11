@@ -1,6 +1,6 @@
 # notely — specification, cycle 1
 
-Revision: r2 (run 3, S9: r1 with the blessing's findings fixed). Product baseline: `main` at `6483897296073e80c839399b5d5ac68f472f01cb`. Every requirement traces to the input or to a numbered entry in `tsf/spec/TRACE.md`.
+Revision: r2 (frozen in run 3, S9: r1 with the blessing's findings fixed, each checked by an agent that did not make it). Product baseline: `main` at `6483897296073e80c839399b5d5ac68f472f01cb`. Every requirement traces to the input or to a numbered entry in `tsf/spec/TRACE.md`.
 
 ## 1. Summary
 

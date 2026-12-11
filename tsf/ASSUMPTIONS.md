@@ -28,7 +28,7 @@ Consultant: not consulted: the consultant is first called after the intent is se
 Affects: the whole specification (every stage S2–S10 runs under this choice); DRIFT rows D06, D08, D10–D12, M08 (README "no secrets"); B14 (no authentication on reading or creating notes) becomes a scope question under any option.
 Whose call: user (scope: what is in and out, and anything that removes what the product does today).
 Reviewed: 2026-12-10T23:10Z, run 2 (review): chosen — **options 1 and 3 together**, the recommended option. The user's words, received through the agent channel as an operator message: "A-1: the recommended choice, options 1 and 3 together, in the wording of A-1 in tsf/ASSUMPTIONS.md. Make the code match docs/product.md: deleting a note needs the X-Workspace-Key header and returns 401 without it or with a wrong one; the tag filter matches notes that carry every listed tag. And build F3, the public share links. Nothing else changes: the other behaviours stay as the code has them for now, and the specification will decide the details I have not." (Also recorded in `tsf/source/2026-12-10-run2-A1-answer.md`.)
-Applied: being applied in run 3 (spec run from S2); the specification's first revision, r1, is built under it
+Applied: r2 (run 3): the specification is built under it, and records it in section 1
 
 ## A-2   2026-12-10T23:50Z   run 3, S2
 About: Who notely is for. The input names no person or customer. It says "A tiny notes SaaS" (README.md:3) and "Notely stores short notes for one workspace" (docs/product.md:3).
