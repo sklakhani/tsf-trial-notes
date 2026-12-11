@@ -99,3 +99,53 @@ None of the old routes' errors reached the share router's handler: the list abov
 - a wrong method on a well-formed `/notes/1/share`;
 - `HEAD` on a malformed share path;
 - concurrent requests.
+
+## Correction (S7 fix round 1): what x9 actually covered, and the environment it used
+
+- **x9 ran exactly:**
+  - the four decode errors (`GET /share/%E0%A4%A`; `POST`, `PUT` and `DELETE /notes/%E0%A4%A/share`);
+  - an injected throw in **`GET /share/:token` only**;
+  - a **malformed** JSON body on `POST /notes/1/share`;
+  - `OPTIONS`, `HEAD`, `GET` (three cases), `PUT /share/T`, `GET /share`, `/share/`, `/sharex` and `/notes`;
+  - the three old-route controls.
+
+  It did **not** send an oversized body, and it did not inject a throw into the POST or DELETE share handlers.
+- **The environment** of x9 (and x10) was `env -i HOME=… PATH=/usr/bin:/bin:/usr/sbin LANG=C.UTF-8 TMPDIR=…`. That is **fewer variables than RULES §5.2 names**. The `GIT_CONFIG_*` and `npm_config_*` variables were not set: they govern git and npm, and neither ran inside the experiment. `NODE_ENV` was unset; the script printed `NODE_ENV null`.
+
+## x10 (S7 fix round 1): the `/share/` predicate, and four cases x9 did not run
+
+**[ran]** 2026-12-11T00:40:17Z, exit 0.
+
+- **Script:** `…/scratchpad/expscripts/x10-d21b.mjs`, outside the repo, never committed (rule 12). Stdout went to `…/exp/x10-out.txt`.
+- **Express 4.22.3** from the same vetted install.
+- **The same clean environment as x9** (HOME, PATH, LANG, TMPDIR), inside `unshare -n` with loopback up.
+
+**What changed from x9.** The D-13 headers are now set by an app-level middleware **only when the path matches `^/share/` (with the slash), ignoring case**, instead of a mount on `/share`. The share router, before `express.json()`, now has a real create handler: a `Map` token → id plus a note → token `Map`, a synchronous draw from `crypto.randomBytes`, and a redraw while live. A minimal old `POST /notes` sits after the parser. The test token `T` is live for note 1.
+
+**Seen** (stdout, condensed):
+
+| Request | Status | D-13 headers | Note |
+|---|---|---|---|
+| `GET /share` | 404 (HTML) | **absent** | the bare path, now without headers |
+| `GET /SHARE` | 404 (HTML) | **absent** | |
+| `OPTIONS /share` | 404 (HTML) | **absent** | |
+| `GET /share/` | 404 (HTML) | present | under `/share/` |
+| `GET /share/T`, `GET /SHARE/T` | 200 with note 1 | present | the case is ignored |
+| `OPTIONS /share/T` | 200, body `GET,HEAD` | present | |
+| `GET /sharex` | 404 | absent | |
+| `GET /share/%E0%A4%A` | 404 `{"error":"not found"}` | present | the router's handler received the `URIError` |
+| **`HEAD /share/%E0%A4%A`** | 404, empty body | present | the router's handler received the `URIError` |
+| **`PUT /notes/1/share`** (well-formed, wrong method) | 404, Express's **HTML** page | absent | no decode error, so it falls through to today's 404 |
+| **`POST /notes/1/share`** with a 102,409-byte JSON body | **200** `{"url":"/share/T"}` | absent | the parser never ran, so **no 413** on the share route |
+| Control: `POST /notes` with the same body | **413** (HTML) | absent | the old route is unchanged; stderr shows `PayloadTooLargeError` |
+| **Two simultaneous `POST /notes/2/share`** (`Promise.all`; note 2 had no link) | **201 and 200, the same url** | absent | one token for one note |
+
+The share router's handler saw: `GET /share/%E0%A4%A -> URIError` and `HEAD /share/%E0%A4%A -> URIError`.
+
+**Still not run, by x9 or x10.** These are reasoning, to be checked by the candidate's tests:
+- an injected throw in the POST and DELETE share handlers (R-38.2, R-38.3);
+- an injected link store (R-38.1, R-38.3);
+- the spawned server;
+- any product code.
+
+Two simultaneous requests in one throwaway is an example, not a proof under load.

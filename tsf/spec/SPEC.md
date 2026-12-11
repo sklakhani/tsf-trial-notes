@@ -602,19 +602,19 @@ The product does not specify a throughput, availability percentage, maximum reco
 
 ## 13. Technical approach
 
-Written from both S7 proposals (`tsf/checks/S7/opus/proposal.md`, `tsf/checks/S7/astra/proposal.md`), decision panel 2 (`tsf/checks/panel/decision-2/RULING.md`; D-19, D-20, D-21) and the supervisor's choices between the proposals.
+Written from both S7 proposals (`tsf/checks/S7/opus/proposal.md`, `tsf/checks/S7/astra/proposal.md`), decision panel 2 (`tsf/checks/panel/decision-2/RULING.md`; D-19, D-20, D-21), D-22, and the supervisor's choices between the proposals.
 
 **What each point rests on:**
 - **[code]**: the repo at baseline `6483897`;
 - **[research]**: RESEARCH.md, or a recorded run;
-- **[run]**: the D-21 experiment, recorded in `tsf/checks/S7/opus/experiment.md`;
-- **[reasoning]**: inference.
+- **[run]**: the throwaway experiments x9 and x10, recorded in `tsf/checks/S7/opus/experiment.md`;
+- **[reasoning]**: inference, to be checked by the candidate's tests.
 
-There are no module lists and no pseudocode. The build decides names.
+There are no module lists and no pseudocode. The build decides names, and the exact order of operations is the one §6 and the entries give.
 
 ### 13.1 Stack
 
-- **Kept as it is**:
+- **Kept as it is:**
   - Node 22 (v22.24.0 here; CI `node-version: "22"`), ES modules (`package.json:5`);
   - Express 4.22.3, locked from `^4.19.2` (`package-lock.json:238`);
   - the built-in test runner, run as `node --test` (`package.json:8`);
@@ -630,79 +630,96 @@ All of it stays in the one app module, built by `makeApp()`, which the tests imp
 - **The app factory, `makeApp(options)`** (D-20).
   - It takes three optional inputs: the workspace key, a random-bytes function, and the link store.
   - **It never reads the environment.**
-  - It validates the key itself: unset, empty, surrounding whitespace, or a character outside printable ASCII all mean "unusable", treated as unset (D-1, D-16). It keeps only the SHA-256 digest of a usable key.
+  - It validates the key itself (D-1, D-16): an unusable key is treated as unset.
+  - It keeps only the key's SHA-256 digest, not the key.
   - With no key given, it behaves as an unset key: every delete answers 401 (D-1; D-20 "If wrong").
-  - The default random source is `crypto.randomBytes`; the default link store is a fresh, empty one.
-  - **All state is per instance, in the factory's closure**: notes, `nextId`, the link store and the key digest. A fresh instance is a restart (A-4; R-32, R-47). Nothing is global, so tests never share state. **[code]** `src/server.js:6–7` already works this way.
+  - The default random source is `crypto.randomBytes`; the default link store is a new one, made fresh for each `makeApp` call.
+  - **All state is per instance, in the factory's closure**: notes, `nextId`, the link store, the key digest. A fresh instance is a restart (A-4; R-32, R-47). Nothing is global. **[code]** `src/server.js:6–7` already works this way.
 - **The entry block** (`src/server.js:39–41`) is the only part that reads the environment. It:
   - reads `PORT` and `WORKSPACE_KEY`;
   - passes the key to `makeApp`;
   - **prints the D-1 warning line to standard error** when the factory reports the key unusable;
   - listens, and prints `notely on :<port>` to standard output exactly as today.
 
-  It passes no random source and no store, so production always uses `crypto.randomBytes` and a fresh store (D-20). **[code]**, **[reasoning]**
+  It passes no random source and no link store (D-20). **[code]**, **[reasoning]**
 - **The note store** (the `notes` array and `nextId`) is unchanged. **[code]** `src/server.js:6–7`
-- **The link store** holds live links only (D-5, D-19):
-  - a real `Map` from token to note id, never a plain object, so a path such as `/share/__proto__` cannot reach object properties (D-19);
-  - a second index from note id to token, kept consistent with the first.
+- **The link store** is one per-instance boundary that owns **both** indexes:
+  - live tokens → note id, in a real `Map`, never a plain object, so `/share/__proto__` cannot reach object properties (D-19);
+  - note id → live token.
 
-  Both are changed only through one link/unlink helper. Create, revoke and note deletion all use it, so the two cannot drift apart (supervisor's choice; panel seat A). The token is **never** stored on the note object, because `POST /notes` and `GET /notes` return that object (`src/server.js:16, 26`; D-19).
-- **The key guard** is used by `DELETE /notes/:id` only. Before the note is looked up (D-2; R-11), and in the order of R-6.1:
-  1. unusable key → 401;
-  2. `X-Workspace-Key` present more than once, counted from `req.headersDistinct` (an array per header, never joined; RESEARCH O-B5) → 401;
-  3. header missing → 401;
-  4. otherwise SHA-256 of the header value against the stored digest, compared with `crypto.timingSafeEqual` (equal-length digests, so no throw; RESEARCH O-B4).
-
-  Every refusal answers exactly `{"error": "unauthorized"}` with `WWW-Authenticate: Workspace-Key realm="notely"` (D-2, D-12). Only the digest comparison is claimed timing-safe, not the whole check (RESEARCH O-B4).
+  Create, revoke and note deletion change it only through its link and unlink operations, so in normal operation the two indexes agree (supervisor's choice; panel seat A).
+  - An injected store replaces the whole boundary, both indexes together.
+  - If an injected store throws partway, no claim of consistency is made. The tests check only what R-38 states: the 404 answer and its body.
+  - The token is **never** stored on the note object, because `POST /notes` and `GET /notes` return that object (`src/server.js:16, 26`; D-19).
+  - **Recurrence.** The store holds live tokens only (D-5). Only a currently live token is drawn again on collision. A revoked or pre-restart value is forgotten, so it could be drawn again, negligibly but not impossibly (D-5).
+- **The key guard** is used by `DELETE /notes/:id` only.
+  - It runs **before** the note is looked up (D-2; R-11), in the order R-6.1 states. Repeats are counted from `req.headersDistinct` (RESEARCH O-B5). The digests are compared with `crypto.timingSafeEqual` (RESEARCH O-B4).
+  - Every refusal answers exactly D-2's body with D-12's challenge.
+  - Only the digest comparison is claimed timing-safe, not the whole check (RESEARCH O-B4).
   - **[reasoning]** Both sides are hashed as UTF-8. A usable key is printable ASCII (D-16), so the latin1 decoding Node applies to header values cannot make a false match.
-  - On success, the existing lookup by `Number(req.params.id)` and the existing 404 and 204 are kept (R-12, R-13). The deleted note's live link is unlinked (D-8; R-30).
-- **The tag filter.** In the existing `GET /notes` handler, the match changes from "any" to "every", and the comment above it is corrected. The parsing stays character for character: `String(req.query.tags).split(",")`, lowercased, untrimmed, empty pieces kept, with `if (req.query.tags)` as the guard (D-9; R-15 to R-20). Its frozen throw on `?tags[toString]=x` and the qs 1000-parameter cut stay as they are (A-3; R-49; RESEARCH O-B9). **[code]** `src/server.js:21–24`
-- **The share section** is mounted as one unit, **before** the JSON parser and the old routes (D-21). The app's order is:
-  1. **the D-13 header middleware**, mounted on the prefix `/share`, which matches without regard to case (D-13). It sets `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` for every method, before any route.
-  2. **the share router**, holding `POST /notes/:id/share`, `GET /share/:token` and `DELETE /notes/:id/share`, with **its own terminal error handler**. Any error that reaches it answers `404 {"error": "not found"}` with no stack (D-14). That covers the `URIError` Express raises while decoding a path parameter, before any handler, and a throw inside a handler.
+  - On success, the existing lookup by `Number()`, its 404 and its 204 are kept (R-12, R-13), and the note's live link is unlinked (D-8; R-30).
+- **The tag filter.** In the existing `GET /notes` handler, the match changes from "any" to "every", and the comment above it is corrected. The parsing stays character for character, including its frozen throw on `?tags[toString]=x` and the qs 1000-parameter cut (D-9; A-3; R-15 to R-20, R-49; RESEARCH O-B9). **[code]** `src/server.js:21–24`
+- **The share section** (D-21), in this order in the app:
+  1. **The D-13 header middleware.** It runs for every request, before any route. It sets `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` **only when the path starts with `/share/` (with the slash), matched without regard to case** (D-13; R-36.5). The bare `/share` and `/SHARE` get no headers, and answer Express's own 404, as today.
+  2. **The share router**, holding `POST /notes/:id/share`, `GET /share/:token` and `DELETE /notes/:id/share`, with **its own terminal error handler**. Any error that reaches it answers `404 {"error": "not found"}` with no stack (D-14). That covers the `URIError` Express raises while decoding a path parameter, before any handler, and a throw inside a handler.
   3. `express.json()`;
   4. the old routes;
   5. Express's default handler, unchanged.
 
-  Because the share router comes before the parser, the three new routes never parse a body, so a malformed or oversized body cannot fail on them. Errors from the old routes never reach the share router's handler: an error travelling from elsewhere skips a router, so the old routes keep today's 400 and 500 pages (A-3; R-38.4). **[run]** confirmed all of this; see 13.6.
-- **The share handlers stay synchronous.** Express 4 does not pass a rejected promise to error middleware (D-21).
-  - **Create:** read the id with `Number()` (D-8). If the note has a live link, answer 200 with the same url (D-5; R-27). Otherwise draw 32 bytes from the injected source, write them as base64url, and draw again while the result is a live token (D-5; R-31). Link it, and answer 201 `{"url": "/share/<token>"}` (D-4, D-6; R-21). The check, the draw and the link happen in one synchronous step, so two concurrent requests for one note cannot issue two links (from Astra's proposal). If the random source throws, D-14's handler answers 404; there is never a fallback to a weaker source (Astra's proposal; D-6).
-  - **Read:** look up the exact path string in the `Map`, never decoding it as base64 (D-6; R-35; RESEARCH O-B3). Answer `{id, text, tags}` built explicitly from the note (D-7, D-19; R-24), or 404 (R-25).
-  - **Revoke:** unlink the note's live link and answer 204, or 404 (D-8; R-26, R-33).
+  - Because the share router comes before the parser, the three new routes never parse a body.
+  - Errors from the old routes never reach the share router's handler, so the old routes keep today's 400 and 500 pages (A-3; R-38.4).
+  - **[run]**: x9 and x10; see 13.6.
+- **The share handlers' responsibilities.** The exact order is in §6 and the entries.
+  - The handlers stay synchronous: Express 4 does not pass a rejected promise to error middleware (D-21).
+  - **Create** reads the id with `Number()` (D-8). It returns the note's live link if there is one (D-5; R-27). Otherwise it issues a new token as R-23 and R-31 require, and D-5 and D-6 decide: 32 random bytes in base64url from the injected source, redrawn only on a live collision. It answers with the relative url (D-4; R-21).
+    - The check for a live link, the draw and the link happen without yielding, so two simultaneous requests for one note get one token (from Astra's proposal; **[run]** x10 showed it for one pair).
+    - If the random source fails, D-14's handler answers. There is never a fallback to a weaker source (Astra's proposal; D-6).
+  - **Read** looks the token up as the exact path string, never base64-decoded (D-6; R-35; RESEARCH O-B3). It answers `{id, text, tags}` built explicitly (D-7, D-19; R-24), or 404 (R-25).
+  - **Revoke** unlinks the note's live link (D-8; R-26, R-33).
 
 ### 13.3 The three decisions hardest to change later
 
 1. **How a share link is represented (D-19).** An opaque 32-byte random token, base64url, in a per-instance `Map` of live tokens, looked up by the exact string. Every link already sent depends on it.
-   - **Rejected:** a stateless signed token (an HMAC of the note id, with a deny-list). It is derived from the note id (against R-23.1). Its deny-list remembers revoked tokens (against D-5). And after a restart, when ids start again at 1 (DRIFT B09), an old token would open a different note. Decision panel 2, unanimous.
+   - **Rejected:** a stateless signed token (an HMAC of the note id, with a deny-list).
+     - It is derived from the note id, against R-23.1.
+     - Its deny-list remembers revoked tokens, against D-5.
+     - With a persistent signing secret, an old token **could** open a different note after a restart, when ids start again at 1 (DRIFT B09).
+   - Decision panel 2, unanimous.
 2. **How the app receives its key and random source (D-20).** Through `makeApp(options)`, never from the environment inside the factory. Every test is written against this interface.
-   - **Rejected:** `makeApp` reading `process.env.WORKSPACE_KEY` when the option is omitted. RULES §5.2 sets `WORKSPACE_KEY` in the test environment once the key is implemented, so a bare `makeApp()` in a test would silently get a key, and an unset-key test (R-7.1) would depend on the shell. Panel 2, 2 to 1.
+   - **Rejected:** `makeApp` reading `process.env.WORKSPACE_KEY` when the option is omitted. RULES §5.2 sets `WORKSPACE_KEY` in the test environment once the key is implemented, so a bare `makeApp()` in a test would silently get a key, and an unset-key test (R-7.1) would depend on the shell.
+   - Panel 2, 2 to 1.
 3. **Where errors on the new routes are caught (D-21).** The D-13 middleware first, then the share router with its own terminal error handler, before the JSON parser. Every later change to error handling, for example a fix for DRIFT B05 (R-56), has to respect this split.
    - **Rejected:** one app-level handler that classifies errors by path and method. It would re-implement Express's route matching (case, trailing slash, decoding), and any mismatch either changes an old route's error or leaks a stack.
-   - Also rejected: a try/catch in each handler, which cannot see the router's decode error. Panel 2, unanimous; confirmed by the experiment (13.6).
+   - **Also rejected:** a try/catch in each handler, which cannot see the router's decode error.
+   - Panel 2, unanimous; confirmed by x9 (13.6).
 
-**Product limits, not technical decisions** (they are settled by entries, and recorded here so they are not mistaken for choices of this section):
+**Product limits, not technical decisions.** These are settled by entries, and recorded here so they are not taken for choices of this section:
 - the public reach of the share path depends on the operator's boundary and HTTPS (A-5, the user's urgent call, not yet reviewed);
-- all state is process-local and live-only, lost on restart (A-4, D-5);
+- all state is process-local and live-only, lost on restart; a forgotten token value could recur, negligibly (A-4, D-5);
 - one shared key is the only delete authority (D-2, D-16).
 
 ### 13.4 Other new choices, each with one alternative rejected
 
 | Choice | Rejected alternative | Why | Rests on |
 |---|---|---|---|
-| The key is validated inside `makeApp`; only printing the warning is the entry block's | Validate only in the entry block | `makeApp({key: " k"})` in a test would then accept a key the server rejects | D-20; panel seat A |
+| The key is validated inside `makeApp`; only printing the warning is the entry block's | Validate only in the entry block | `makeApp` given `" k"` in a test would then accept a key the server rejects | D-20; panel seat A |
+| `makeApp` keeps only the key's SHA-256 digest | Keeping the raw key in memory | The digest is all the comparison needs. The raw key would be one more copy of the secret in memory. | D-2; reasoning |
 | The warning is printed by the entry block, not by `makeApp` | `makeApp` prints | A line on every test instance; two lines if two instances start | reasoning; R-10 |
-| A second index (note → token) behind one link/unlink helper | Scanning the map for a note's link | A scan costs a pass over all live links on every share call, and the store is unbounded (LATER-5) | supervisor's choice; panel seat A; D-19 |
+| One link-store boundary owning both indexes, changed only through link and unlink | Scanning the token map for a note's link | A scan costs a pass over all live links on every share call, and the store is unbounded (LATER-5) | supervisor's choice; panel seat A; D-19 |
 | The link store is a real `Map` | A plain object | `/share/__proto__` or `/share/constructor` would reach object properties | D-19 |
-| The token is never stored on the note | The token as a note field | It would leak through the open `GET /notes` and change the exact bodies of R-40/R-46 | code `src/server.js:16, 26`; D-19 |
+| The token is never stored on the note | The token as a note field | It would leak through the open `GET /notes` and change the exact bodies of R-40 and R-46 | code `src/server.js:16, 26`; D-19 |
 | The reply `{id, text, tags}` is built explicitly | Returning the stored note object | Any field added later would leak | D-19 |
 | Repeats counted with `req.headersDistinct` | Scanning `req.rawHeaders` by hand | Node already gives the unjoined, case-folded array | RESEARCH O-B5 |
-| Check, draw and link in one synchronous step | An asynchronous draw | Two concurrent requests for one note could issue two links | Astra's proposal; D-5 |
-| The share router before `express.json()` | After it, like the old routes | A bad or oversized body would fail in the parser with a stack, before D-14's handler | run (13.6); D-21 |
+| The check for a live link, the draw and the link happen without yielding | An asynchronous draw | Two simultaneous requests for one note could issue two links | Astra's proposal; D-5; run x10 |
+| The share router before `express.json()` | After it, like the old routes | A bad or oversized body would fail in the parser with a stack, before D-14's handler | run x9, x10; D-21 |
+| The header predicate is the prefix `/share/` with the slash, ignoring case | Mounting the middleware on `/share` | The mount also matches the bare `/share`, against R-36.5's "no other path" (x9) | R-36.5; D-13; run x9, x10 |
+| Fault injection through the injected link store or random source | Monkeypatching globals (`Map.prototype`, `crypto`) or a public fault switch | Globals leak between tests, and ESM imports cannot be patched in place. A public switch would add behaviour and a route surface (D-7, D-14). | D-20; reasoning |
+| The spawned server gets a chosen free port | A fixed port | Fixed ports collide between runs and agents | reasoning; RULES §5.2 |
 
 ### 13.5 Tests: organisation and running
 
-- **Where.** Tests stay in `test/`, found by the default patterns of `node --test` (RESEARCH O-B14).
-  - **No test file may be named `*server.js`.** The entry block starts listening when `process.argv[1]` ends with `server.js` (`src/server.js:39`), so a test file named that way would start the server.
+- **Where.** In `test/`, found by the default patterns of `node --test` (RESEARCH O-B14).
+  - **No test file may be named `*server.js`.** The entry block starts listening when `process.argv[1]` ends with `server.js` (`src/server.js:39`), so such a test file would start the server.
   - Nothing test-named goes under `tsf/` (bare `node --test` would run it; RESEARCH, s3check C2).
 - **The existing file.** `create and list notes` and `tag filter returns tagged notes` stay byte-for-byte (R-53). `delete removes a note` changes per D-10: it gives the app a key, sends it, and checks that the note is gone (R-2).
 - **New tests**, grouped by §6 section:
@@ -716,41 +733,64 @@ All of it stays in the one app module, built by `makeApp()`, which the tests imp
 - **How the tests reach the app:**
   - **In process.** `makeApp(options)` with a test key, listening on port 0, driven with the global `fetch`, as the existing tests do (`test/notes.test.js:5–10`).
   - **Repeated headers** (R-5) go over raw HTTP with `node:net`, because `fetch` cannot send one header as two lines (RESEARCH X1).
-  - **A controlled random source** is passed to `makeApp` for R-28.1, R-31.1 and R-32.2. It returns given bytes, then distinct ones. A source that repeats a live collision forever is not a valid test (Astra's proposal). A throwing source gives R-38.2.
+  - **A controlled random source** is passed to `makeApp` for R-28.1, R-31.1 and R-32.2. It returns given bytes, then distinct ones; a source that repeats a live collision forever is not a valid test (Astra's proposal). A throwing source gives R-38.2.
   - **An injected link store** whose lookup or unlink throws gives R-38.1 and R-38.3 (D-20).
   - **The startup criteria** (R-9, R-10, R-68, R-69) spawn `node src/server.js` with `node:child_process`, with a minimal explicit environment (`PATH`, `PORT`, and `WORKSPACE_KEY` as the criterion says), and capture standard output and standard error.
-    - **The port is chosen, not 0.** With `PORT=0`, the listen line would read `notely on :0` (`src/server.js:40–41` prints the setting, not the bound port), and the test would not know where to send its requests. So the test first finds a free port, by binding port 0 and closing it, and passes that number. Inside the network namespace, no other process competes for the port.
+    - **Not port 0.** With `PORT=0` the listen line would read `notely on :0` (`src/server.js:40–41` prints the setting, not the bound port), and the test would not know where to send its requests.
+    - **A chosen free port.** The test picks one by binding port 0 and closing it. **That is best effort.** Another process in the same namespace, for example a test in another file listening on port 0, can take the port between the close and the child's listen.
+    - **Mitigation.** The startup tests run one at a time, and a failed bind (the child exits, or reports `EADDRINUSE`) is retried once with a new port. The race is not claimed impossible.
 - **Running.** Only the vetted forms (RULES §5.1, §5.3):
   - `npm ci --ignore-scripts --no-audit --no-fund --no-update-notifier`, outside the namespace;
-  - then `node --test` from the worktree top, in the clean environment, inside `unshare -n` with loopback up. No `NODE_ENV` is set (RULES §5.2).
+  - then `node --test` from the worktree top, in the clean environment of RULES §5.2 (no `NODE_ENV`), inside `unshare -n` with loopback up.
 
   The spawned server is the vetted `node src/server.js`, running in that same namespace.
-- **Code-review criteria** (R-6.1, R-23.1, R-31.2, R-36.5, R-39.1) are checked by a reviewer against the diff, not by a test. TRACE's tests column says "review" for them.
+- **Code-review criteria** (R-6.1, R-23.1, R-31.2, R-36.5, R-39.1) are checked by a reviewer against the diff, not by a test. TRACE's tests column says "review" for them. R-36.5's review is backed by a test that the bare `/share` carries none of the D-13 headers.
 - **CI** is unchanged, and not run here (RULES §5.1).
 
-### 13.6 The D-21 experiment: results
+### 13.6 The throwaway experiments: what they show
 
-The panel's Express behaviour was recalled, not verified, so D-21 required this throwaway experiment before §13 was final. Run 2026-12-11, about 00:35 UTC: Express 4.22.3 from the vetted install, the clean environment, `unshare -n`, a script outside the repo, never committed (rule 12). The full record is in **`tsf/checks/S7/opus/experiment.md`**.
+The panel's Express behaviour was recalled, not verified, so D-21 required a throwaway experiment before §13 was final. Two were run. Both used Express 4.22.3 from the vetted install, a script outside the repo that was never committed (rule 12), and `unshare -n`. **The environment had fewer variables than RULES §5.2 names**: only `HOME`, `PATH`, `LANG` and `TMPDIR`. The git and npm variables were not set, since neither tool ran in it. `NODE_ENV` was unset. The full record is in **`tsf/checks/S7/opus/experiment.md`**.
+
+**x9** (2026-12-11 about 00:35 UTC). The header middleware was mounted on `/share`. It sent:
+- the four decode errors;
+- an injected throw in `GET /share/:token` only;
+- a **malformed** JSON body on `POST /notes/1/share`;
+- `OPTIONS`, `HEAD` and wrong-method requests;
+- three old-route controls.
 
 | Request | Answer | Meaning |
 |---|---|---|
 | `GET /share/%E0%A4%A` | 404 `{"error":"not found"}`, D-13 headers, no stack | The router's handler received the `URIError` |
-| `POST`, `PUT` and `DELETE /notes/%E0%A4%A/share` | 404 `{"error":"not found"}`, no D-13 headers, no stack | The same, on the `/notes/…/share` routes |
-| A throw inside `GET /share/:token` | 404 JSON, headers, no stack | Handler errors are caught |
-| `OPTIONS /share/T` | 200, `Allow: GET,HEAD`, headers | The automatic answer carries the headers |
-| `HEAD /share/T` | 200, empty body, headers | |
-| `GET /SHARE/T`, `GET /Share/T` | 200 with the note, headers | Route and prefix ignore case |
-| `PUT /share/T`, `GET /share/` | Express's HTML 404, headers | The headers survive Express's own 404 |
-| `GET /sharex` | HTML 404, **no** headers | The prefix does not leak |
-| `POST /notes/1/share` with body `{bad json` | 201 | The parser never runs on the share routes |
-| Control: `DELETE /notes/%E0%A4%A` | 400, HTML with stack | The old route is unchanged |
-| Control: `POST /notes {"text":"x","tags":"y"}` | 500, HTML with stack | The old route is unchanged (DRIFT B05) |
+| `POST`, `PUT` and `DELETE /notes/%E0%A4%A/share` | 404 `{"error":"not found"}`, no stack | The same, on the `/notes/…/share` patterns |
+| A throw inside `GET /share/:token` | 404 JSON, headers, no stack | A handler error is caught |
+| `OPTIONS /share/T`; `HEAD /share/T` | 200 (`Allow: GET,HEAD`); 200, empty body; headers on both | The automatic answers carry the headers |
+| `GET /SHARE/T` | 200 with the note | The route ignores case |
+| `POST /notes/1/share` with a malformed JSON body | 201 | The parser never runs on the share routes |
+| Controls: `DELETE /notes/%E0%A4%A`; `POST /notes {"text":"x","tags":"y"}`; a malformed body on `POST /notes` | 400, 500 and 400, HTML with stack | The old routes are unchanged; none of these reached the share handler |
+| `GET /share` (bare), under the `/share` mount | 404 **with** the headers | Against R-36.5. That is why the predicate is now `/share/`. |
 
-The old routes' errors went to Express's default handler, and none reached the share router's handler. **D-21 A holds.**
+**x10** (2026-12-11 00:40 UTC). The header middleware used the `/share/` predicate, ignoring case, with a real create handler.
 
-**Two edges, stated as D-21 asks:**
-- **The bare `/share`** (and `/share/`) carries the D-13 headers, because the middleware is mounted on the prefix. It is the one path outside `/share/` that gets them. That is harmless (a 404 with privacy headers), and is recorded for the reviewer of R-36.5.
-- **A wrong method on a malformed `/notes/<bad>/share`**, for example `PUT /notes/%E0%A4%A/share`, answers the share router's 404 JSON rather than Express's HTML "Cannot PUT". Express decodes the path before it checks the method. The status is the same 404, and the path belongs to a new route.
+| Request | Answer |
+|---|---|
+| `GET /share`, `GET /SHARE`, `OPTIONS /share` | 404, **no** headers |
+| `GET /share/`, `GET /share/T`, `GET /SHARE/T`, `OPTIONS /share/T` | headers present |
+| `HEAD /share/%E0%A4%A` | 404, headers; the router's handler received the `URIError` |
+| `PUT /notes/1/share` (well-formed, wrong method) | Express's HTML 404, as today |
+| `POST /notes/1/share` with a 102,409-byte JSON body | **200**, no 413. Control: the same body on `POST /notes` gives 413. |
+| Two simultaneous `POST /notes/2/share` | 201 and 200 with **one** url |
+
+**Not run by either experiment** (reasoning, to be checked by the candidate's tests):
+- injected throws in the POST and DELETE share handlers;
+- an injected link store;
+- the spawned server;
+- any product code.
+
+x10's predicate results are confirmed in the build by R-36.5's review and a test for the bare `/share`. One pair of simultaneous requests is an example, not a proof under load.
+
+**D-21 A holds.**
+
+**The edge D-22 settles.** A request that matches a new route's path pattern with another method, when the path cannot be decoded (for example `PUT /notes/%E0%A4%A/share`), answers the share router's `404 {"error":"not found"}` rather than Express's HTML "Cannot PUT". Express decodes the path before it checks the method. **D-22 (option A) accepts this.** The path belongs to the share feature, D-14 covers it, and the status stays 404. No old route is affected. A well-formed wrong-method request (`PUT /notes/1/share`) keeps today's HTML 404 (x10).
 
 ## 14. Risks and limits
 
