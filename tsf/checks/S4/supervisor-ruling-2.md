@@ -1,0 +1,9 @@
+# S4 fix round 2 (the last): the supervisor's ruling
+
+Both delta checks of round 1 (`tsf/checks/S4/s4check/delta.md`, `tsf/checks/S4/astra/delta.md`) found the same two MUST FIX items. Both come from entries the supervisor changed after the drafter had started, not from a drafting fault.
+
+1. **MUST FIX: D-5 as now worded** (records `7c3a775`). Revoked tokens are not retained, and the store holds live tokens only. A revoked token could work again only if the same 256-bit value were drawn again, in the same process or after a restart. That chance is negligible, not zero. Remove every claim that a revoked token can never recur within a process (§5.4, §6.3, §17, and any criterion). The collision redraw applies to live tokens only.
+2. **MUST FIX: D-16** (new). A `WORKSPACE_KEY` with leading or trailing whitespace, or with any character outside printable ASCII, is treated exactly like an unset key: the same stderr warning line at startup, and every delete answers 401. Add it to the operator's start flow (§5.2 step 1) and to the requirements for an unset key, with criteria, one each: a key `" k"` and a key `"café"`, then the warning is printed and `DELETE` with any header gives 401, nothing deleted. Add the TRACE rows or update them.
+3. **SHOULD FIX: self-contained criteria** (both). Every criterion states its own server state, notes, links and request. No "the same server", "the server of R-n", "it", or "as R-n.1". This covers R-14.2, R-15.2–.3, R-17.1, R-20.2, R-38.3, R-39.3, R-43.2–.3, R-47.2 and R-48.2, and any other like them. R-15.1's `[4, 2]` names the returned ids, as ids. R-38.3 states that no D-13 headers are required on the two `/notes/:id/share` routes (D-14). Where only a status is asserted under D-15, say so.
+
+Change nothing else. Update the draft note with a "Fix round 2" section.
