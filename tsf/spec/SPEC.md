@@ -324,8 +324,8 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
 **R-27 (Should): While a note has a live link, sharing it again returns the same link.** D-5.
 - **R-27.1** Given a server holding note 1 with a live link `u`, when `POST /notes/1/share` is sent, then `200` with body `{"url": u}`.
 
-**R-28 (Should): Sharing again after revoking gives a new link; the old one answers 404.** D-5: the revoked token is removed and not remembered; it could work again only if the same 256-bit value were drawn again, a negligible chance, not zero.
-- **R-28.1** Given a server holding note 1 whose link `u` has been revoked, when `POST /notes/1/share` is sent, then `201` with a url different from `u`, and `GET u` still answers `404`.
+**R-28 (Should): Sharing again after revoking gives a new link; the old one answers 404, unless the same 256-bit value is drawn again.** D-5: the revoked token is removed and not remembered; it could work again only if the same 256-bit value were drawn again, a negligible chance, not zero.
+- **R-28.1** Given a server holding note 1 whose link `u` has been revoked, and a random source that does not return `u`'s token again (a controlled source in the test), when `POST /notes/1/share` is sent, then `201` with a url different from `u`, and `GET u` still answers `404`.
 
 **R-29 (Should): Revoking one note's link leaves other notes' links working.** D-5, D-8.
 - **R-29.1** Given a server holding note 1 with live link `u1` and note 2 with live link `u2`, when `DELETE /notes/1/share` is sent, then `GET u1` answers `404`, and `GET u2` answers `200` with note 2.
@@ -339,7 +339,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
 
 **R-32 (Should): Links end with the process.** A-4; D-5; `README.md:11`.
 - **R-32.1** Given instance A holding note 1 with live link `u`, and a fresh instance B (a restart), when `GET u` is sent to B, then `404 {"error": "not found"}`.
-- **R-32.2** Given instance A holding note 1 with live link `u`, and a fresh instance B on which a new note is created (it receives id 1 again, DRIFT B09) and shared, when `GET u` is sent to B, then `404`, and B's new link shows only B's note.
+- **R-32.2** Given instance A holding note 1 with live link `u`, and a fresh instance B, whose random source does not return `u`'s token (a controlled source in the test), on which a new note is created (it receives id 1 again, DRIFT B09) and shared, when `GET u` is sent to B, then `404`, and B's new link shows only B's note.
 
 The store holds live tokens only: a revoked token is removed and not remembered. It could work again only if the same 256-bit value were drawn again, in the same process or after a restart; that chance is negligible, not zero (D-5).
 
@@ -358,11 +358,12 @@ The store holds live tokens only: a revoked token is removed and not remembered.
 - **R-35.2** Given a server holding note 1 with live token `T` that contains at least one letter, when `GET /share/` is sent followed by `T` with that letter's case changed, then `404`.
 - **R-35.3** Given a server holding note 1 with live token `T`, when `GET /SHARE/T` is sent, then `200` with note 1 (the route ignores case; the token does not).
 
-**R-36 (Should): Share responses carry no-store, no-referrer and noindex directives.** D-13.
+**R-36 (Should): Share responses carry no-store, no-referrer and noindex directives.** D-13: the three headers are set before routing on every request whose path is under `/share/`, whatever the method and whatever the answer. R-36.1–R-36.4 are examples of that rule; R-36.5 checks the rule itself.
 - **R-36.1** Given a server holding note 1 with live link `u`, when `GET u` is sent, then the response carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`.
 - **R-36.2** Given a server holding no links, when `GET /share/` is sent followed by 43 base64url characters, then the response is `404` and carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`.
 - **R-36.3** Given a server holding note 1 with live token `T`, when `HEAD /share/T` is sent, then `200` with an empty body, carrying `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` (D-13: set before routing).
 - **R-36.4** Given a server holding note 1 with live token `T`, when `OPTIONS /share/T` is sent, then `200` with `Allow: GET,HEAD`, carrying `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` (D-13: set before routing).
+- **R-36.5** Given the source of the app, when a reviewer reads where the three headers are set, then they are set by code that runs before any route, for every method, on every path under `/share/`, and on no other path (code review).
 
 These are directives, not guarantees. Copies already made cannot be recalled (D-13).
 

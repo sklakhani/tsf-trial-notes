@@ -33,7 +33,7 @@ One row per requirement in `tsf/spec/SPEC.md` section 6. The tickets, tests and 
 | R-25 | Unissued token: 404 | Must | D-7 | R-25.1 | | | |
 | R-26 | Revoking stops the link | Must | docs/product.md:17 "Revocation: `DELETE /notes/:id/share` invalidates the token"; D-8 | R-26.1 | | | |
 | R-27 | Share again while live: 200, same url | Should | D-5 | R-27.1 | | | |
-| R-28 | Share again after revoking: new url; the old url answers 404 (revoked token not remembered) | Should | D-5 | R-28.1 | | | |
+| R-28 | Share again after revoking: new url; the old url answers 404 unless the same value is drawn again (revoked token not remembered) | Should | D-5 | R-28.1 | | | |
 | R-29 | Revoking one note's link leaves others live | Should | D-5; D-8 | R-29.1 | | | |
 | R-30 | Deleting a note ends its own link only | Should | D-8; A-4 | R-30.1 | | | |
 | R-31 | A new token never equals a currently live token (redraw; live tokens only) | Should | D-5 | R-31.1, R-31.2 | | | |
@@ -41,7 +41,7 @@ One row per requirement in `tsf/spec/SPEC.md` section 6. The tickets, tests and 
 | R-33 | Share routes: 404 for a missing note or link | Should | D-8 | R-33.1, R-33.2, R-33.3 | | | |
 | R-34 | Share routes read `:id` with `Number()` | Should | D-8; DRIFT B11 | R-34.1, R-34.2, R-34.3 | | | |
 | R-35 | Token matched exactly as issued | Should | D-6 | R-35.1, R-35.2, R-35.3 | | | |
-| R-36 | Share responses (any method, incl. HEAD and OPTIONS) carry no-store, no-referrer and noindex directives | Should | D-13 | R-36.1, R-36.2, R-36.3, R-36.4 | | | |
+| R-36 | Share responses (any method, incl. HEAD and OPTIONS) carry no-store, no-referrer and noindex directives | Should | D-13 | R-36.1, R-36.2, R-36.3, R-36.4, R-36.5 | | | |
 | R-37 | Undecodable path on the three new routes: 404, no stack | Should | D-14 | R-37.1, R-37.2, R-37.3 | | | |
 | R-38 | Error inside the three new handlers: 404, no stack; old routes unchanged | Should | D-14 | R-38.1, R-38.2, R-38.3, R-38.4 | | | |
 | R-39 | The share feature adds only its three routes, removes none | Should | docs/product.md:16 "no other routes exposed"; D-7; D-13 | R-39.1, R-39.2, R-39.3 | | | |
