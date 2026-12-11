@@ -99,7 +99,7 @@ Why it matters: The reader outside the workspace sees exactly this.
 Options: `{id, text, tags}` | `{text, tags}` (no id).
 Chosen: `{id, text, tags}`.
 Why: "returns the note" (docs/product.md:16) and the note is `{id, text, tags}` (docs/product.md:6). For a workspace caller the id adds nothing, since `GET /notes` is open to them. For a link reader behind A-5's boundary, it reveals the note's place in the sequence of notes created since the last restart, and nothing else. (Reason corrected 2026-12-11 after the S9 panel, skeptic M-5: the first wording said the id gave a link reader nothing new, which is false behind the boundary.)
-Recommended: as chosen. If you want the outside reader to see the text and tags only, choose `{text, tags}`: an easy change now, and harder once readers rely on the id.
+Recommended: as chosen. "No other routes exposed" is read here in its weak sense: the share feature adds no route beyond its three, and the share response carries only the note. The strong sense, that a link reader can reach nothing else on the server, is the boundary of A-5, outside the app (raised by the S9 re-read panel, skeptic S-6). If you want the outside reader to see the text and tags only, choose `{text, tags}`: an easy change now, and harder once readers rely on the id.
 If wrong: Easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: share-link requirements; SPEC 5, 7.
@@ -127,11 +127,11 @@ Why it matters: The user asked for AND and said nothing else changes (A1:12). Dr
 Options: A. Keep the parsing, change only the match. B. Also drop empty pieces and trim spaces.
 Chosen: A.
 Why: "Nothing else changes" (A1:12).
-Recommended: A. Risk: a trailing comma now returns fewer notes than under OR; under OR it returned more. B is a small, friendly change the user did not ask for.
+Recommended: A, because it is your literal instruction ("Nothing else changes"). Risk: a trailing comma, or a space after a comma, now returns far fewer notes than under OR. B (drop empty pieces and trim spaces) is a small, friendly change you did not ask for. Choose B if the people who use the filter type spaces after commas.
 If wrong: Easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the tag-filter requirement; SPEC 5, 6.
-Whose call: supervisor
+Whose call: user (moved from supervisor on 2026-12-11. The S9 re-read panel showed that keeping today's parsing is not neutral under AND: `?tags=a,` and `?tags=a, b` (with a space) go from "the notes tagged a" to almost none. That changes what a user gets, so it is your call; tsf/checks/S9/repanel/skeptic/report.md, S-5)
 Reviewed: not yet
 Applied: not yet
 
@@ -370,5 +370,19 @@ If wrong: Easy to change in the ticket plan.
 Consultant: not consulted.
 Affects: SPEC 3; the tickets.
 Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-27   2026-12-11T06:40Z   run 3, S9 (the re-read panel, skeptic S-3)
+About: How much of today's behaviour the build pins with tests. Requirements R-40 to R-53 (section 6.4) turn the freeze (A-3) into tests, among them two known weaknesses asserted by status only (D-15: the malformed-tags 500s) and the `X-Powered-By` header (R-52). The re-read panel judged this beyond what three small changes need.
+Why it matters: About a fifth of the requirements, and their tests, are this. They are cheap, and they show the three changes left everything else alone. But a later fix of a pinned weakness must change its test, by a ruling.
+Options: A. Keep R-40 to R-53 as Should. B. Keep only the four that touch what the three changes edit (R-40 create, R-46 list, R-48 and R-49, the parsing on the line the AND change edits), and move the rest to Later. C. Move all of R-40 to R-53 to Later, and rely on review and the unchanged existing tests.
+Chosen: A.
+Why: The freeze is your instruction (A1:12), and the panel of S2 to S8 checked these. Tests are the cheapest proof that nothing else changed.
+Recommended: A. Choose B or C if you would rather build less.
+If wrong: Moving them to Later costs nothing before the build.
+Consultant: not consulted.
+Affects: section 6.4 (R-40 to R-53); section 15.
+Whose call: user (scope)
 Reviewed: not yet
 Applied: not yet

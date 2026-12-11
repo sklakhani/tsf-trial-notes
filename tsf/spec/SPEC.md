@@ -67,25 +67,25 @@ There are three kinds of caller (A-2, option 1, the user's call, not yet reviewe
    No database: in-memory store, resets on restart. No external services. One setting holds a secret: `WORKSPACE_KEY`, the key that allows deleting notes.
    ```
 
-2. **`docs/product.md`, after line 8** (the sentence on the key), with the delete-key ticket. Insert this line:
+2. **`docs/product.md`, after the bullet that begins "- `DELETE /notes/:id` removes a note."** (line 8 at the baseline), with the delete-key ticket. Insert this line:
 
    ```
    - If `WORKSPACE_KEY` is unset, empty, has leading or trailing spaces, or has a character outside printable ASCII (a space is allowed only between characters), every delete that reaches the route returns 401 and the server prints one warning at startup. A delete that reaches the route carrying the header more than once returns 401. Every 401 carries `WWW-Authenticate: Workspace-Key realm="notely"` and the body `{"error": "unauthorized"}`. Without the right key, a missing note also returns 401.
    ```
 
-3. **`docs/product.md`, after line 12** (the AND rule), with the tag ticket. The parsing this line describes is unchanged (D-9). Insert:
+3. **`docs/product.md`, after the bullet that begins "- `GET /notes?tags=a,b`"** (line 12 at the baseline), with the tag ticket. The parsing this line describes is unchanged (D-9). Insert:
 
    ```
    - The `tags` list is read as given: split on commas and lowercased, not trimmed; an empty piece asks for the empty tag, so `?tags=a,` matches only notes carrying both `a` and the empty tag. An empty `tags` means no filter.
    ```
 
-4. **`docs/product.md:14`**, with the share-link ticket. The heading becomes:
+4. **`docs/product.md`, the F3 heading** (line 14 at the baseline), with the share-link ticket. The heading becomes:
 
    ```
    ## F3. Public share links (built)
    ```
 
-5. **`docs/product.md`, after line 17** (the three F3 bullets), with the share-link ticket. Insert:
+5. **`docs/product.md`, after the bullet that begins "- Revocation:"** (the last F3 bullet, line 17 at the baseline), with the share-link ticket. Insert:
 
    ```
    - Anyone who can reach these routes may create or revoke a link. They are meant to sit behind the operator's boundary, which exposes only `GET` and `HEAD` on `/share/<token>` to the public. `{url}` is a path, `/share/<token>`, to be put after the server's public address; the token is 32 random bytes in base64url. A note has at most one live link: sharing it again returns the same url. Deleting a note revokes its link. Links live in memory and end on restart; a revoked token is forgotten and could only come back if the same random value were drawn again, which is negligible. An unknown or revoked link returns 404 `{"error": "not found"}`. Every response under `/share/` carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`; the 201 and 200 answers to `POST /notes/:id/share` carry `Cache-Control: no-store`.
@@ -150,7 +150,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
 1. **Start the server.** Run `npm start` (`README.md:8`), with `PORT` and `WORKSPACE_KEY` set in the environment.
    - Sees `notely on :<port>` on standard output, as today (`src/server.js:41`).
    - *Fails:* `WORKSPACE_KEY` is unset or empty, or has leading or trailing whitespace, or contains a character outside printable ASCII (a key that does not match for any normal client, D-16). The server still starts and writes `notely: WORKSPACE_KEY is not set or is not usable (no leading or trailing spaces, printable ASCII only); deleting notes is disabled` to standard error. Every delete that reaches the route then answers 401 (D-1, D-16; R-7 to R-10, R-68, R-69); step 3 lists the failures that come before the route.
-2. **Set the boundary.** Make the API reachable only by the workspace's own people, and expose to the public only `GET /share/<token>` (A-5; section 16).
+2. **Set the boundary.** Make the API reachable only by the workspace's own people, and expose to the public only `GET` and `HEAD` on `/share/<token>` (A-5; section 16).
    - The factory does not build this (OUT-4).
    - *Fails:* if the boundary is missing, anyone holding a link can call `GET /notes` and read every note. The token then protects nothing (A-5, "Why it matters").
 3. **Delete a note.** `DELETE /notes/:id` with `X-Workspace-Key: <key>`.
@@ -278,7 +278,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
   1. it answers 401 if `WORKSPACE_KEY` is unset or empty (D-1), or has leading or trailing whitespace or a character outside printable ASCII (D-16);
   2. it answers 401 if the raw headers carry `X-Workspace-Key` more than once (R-5);
   3. it answers 401 if the header is missing;
-  4. otherwise it computes SHA-256 of the header value and of `WORKSPACE_KEY`, and compares the two digests with `crypto.timingSafeEqual`, answering 401 when they differ.
+  4. otherwise it computes SHA-256 of the header value and compares it with the SHA-256 of the configured key, which `makeApp` computed once when it was built (section 13.2), using `crypto.timingSafeEqual`, and answers 401 when they differ.
 
   The comparison is never `===` on the raw values, and never `timingSafeEqual` on the raw values. The criterion claims only that the digest comparison is timing-safe. It does not claim the whole operation is constant-time (RESEARCH O-B4).
 
@@ -454,6 +454,7 @@ These are directives, not guarantees. Copies already made cannot be recalled (D-
   - nothing else.
 - **R-39.2** Given a server holding note 1 with live token `T`, when `PUT /share/T` is sent, then `404`, as the router answers an unknown route today, carrying `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` (D-13: set before routing for any method under `/share/`).
 - **R-39.3** Given a server holding note 1 with live token `T`, when `GET /share/` (no token) or `GET /share/T/x` is sent, then `404`, carrying `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` (D-13).
+- **R-39.4** Given a server holding note 1, when `PUT /notes/%E0%A4%A/share` is sent, then `404` with exactly `{"error": "not found"}` and no stack (D-22). When `PUT /notes/1/share` is sent, then Express's own `404` page, as today (D-22).
 
 **R-70 (Should): The create answer carries `Cache-Control: no-store`.** D-24. (Added in S9; the id is appended.)
 - **R-70.1** Given a server holding note 1 with no link, when `POST /notes/1/share` is sent, then the `201` answer carries `Cache-Control: no-store`.
@@ -576,7 +577,7 @@ Sign-up and sign-in are not applicable: the input and existing application have 
 
 ### 7.2 Access by route
 
-This table assumes A-5 option 1, which is **the user's urgent, unreviewed call**, and D-3 as chosen. The operator supplies an external boundary: only workspace people may reach the workspace API, and the public may reach only `GET /share/<token>` over HTTPS. The application does not implement that boundary; the existing listener serves HTTP. If the whole API is reachable from outside, anyone who reaches it can list all notes and create or revoke shares without a key (A-3 and A-5, the user's calls, not yet reviewed; D-3; `src/server.js:19–26,39–41`). If A-5 option 2 is chosen, the key also gates create/list and share management (A-5; D-3); this table must then change.
+This table assumes A-5 option 1, which is **the user's urgent, unreviewed call**, and D-3 as chosen. The operator supplies an external boundary: only workspace people may reach the workspace API, and the public may reach only `GET` and `HEAD` on `/share/<token>`, over HTTPS. The application does not implement that boundary; the existing listener serves HTTP. If the whole API is reachable from outside, anyone who reaches it can list all notes and create or revoke shares without a key (A-3 and A-5, the user's calls, not yet reviewed; D-3; `src/server.js:19–26,39–41`). If A-5 option 2 is chosen, the key also gates create/list and share management (A-5; D-3); this table must then change.
 
 | Action | Workspace caller with API access | Key holder with API access | Operator | Link reader outside boundary | What is needed |
 |---|---|---|---|---|---|
@@ -961,11 +962,11 @@ Each criterion below has its own evidence; ranges enumerate every numbered crite
 | R-34.1, R-34.2, R-34.3 | **I:** share ID `0x7`; POST invalid `abc`; DELETE invalid `abc` while a live link remains usable. Check §6 status/body. |
 | R-35.1, R-35.2, R-35.3, R-35.4, R-35.5 | **I + C:** noncanonical decoding alias (first assert it decodes to the same bytes as the issued token), changed token case, and `/SHARE/T` path case with same exact live token; check 404/404/200. Use a controlled token with a letter; percent-encode that letter (`%41` for `A`) and check 200 with the note; `/share/T/` likewise gives 200 with the note (D-6). |
 | R-36.1, R-36.2, R-36.3, R-36.4 | **I:** live GET, unknown GET, HEAD and OPTIONS; assert each of the three exact D-13 headers, respective statuses, empty HEAD body and OPTIONS `Allow: GET,HEAD` as §6 states. |
-| R-36.5 | **V — review plus I:** inspect headers set before routing for every method under `/share/`, case-insensitively and nowhere else; test GET `/share` and `/SHARE` have none of the three, and GET `/share/T` and `/SHARE/T` have all three (S7 ruling 1 item 1, D-13). Also check `/sharex`, GET `/notes`, and POST `/notes/1/share` carry none of the three headers. |
+| R-36.5 | **V — review plus I:** inspect headers set before routing for every method under `/share/`, case-insensitively and nowhere else; test GET `/share` and `/SHARE` have none of the three, and GET `/share/T` and `/SHARE/T` have all three (S7 ruling 1 item 1, D-13). Also check that `/sharex` and GET `/notes` carry none of the three headers, and that POST `/notes/1/share` carries `Cache-Control: no-store` (R-70) but neither `Referrer-Policy` nor `X-Robots-Tag`. Section 6 governs. |
 | R-37.1, R-37.2, R-37.3 | **I/N:** malformed encoded parameter for GET share, POST notes-share and DELETE notes-share; assert 404 JSON/no stack, with D-13 headers for the share path. Also test `PUT /notes/%E0%A4%A/share` => 404 JSON (D-22), recorded under R-37/R-39. |
 | R-38.1, R-38.2, R-38.3, R-38.4 | **I + C:** force share lookup, create and revoke to throw, separately; verify D-14 exact 404/no stack and applicable share headers; old malformed-tag POST remains 500, status only (D-15). |
 | R-39.1 | **V — review only:** route inventory is the six stated routes, none removed or extra; inspect routing and middleware, not just sample URLs. |
-| R-39.2, R-39.3 | **I:** PUT a live share URL => 404 with all three D-13 headers; GET empty `/share/` and an extra segment => 404, both with all three headers. Check the D-22 malformed wrong-method edge alongside R-37; §6 governs. |
+| R-39.2, R-39.3, R-39.4 | **I:** PUT `/notes/%E0%A4%A/share` => 404 JSON, no stack, and PUT `/notes/1/share` => Express's 404 (R-39.4, D-22); PUT a live share URL => 404 with all three D-13 headers; GET empty `/share/` and an extra segment => 404, both with all three headers. Check the D-22 malformed wrong-method edge alongside R-37; §6 governs. |
 | R-40.1, R-41.1, R-42.1 | **I:** no-key create with lowercased tags, omitted tags => `[]`, exact untrimmed text; check statuses and specified JSON. |
 | R-43.1, R-43.2, R-43.3, R-43.4 | **I:** missing, blank, non-string text and blank text with bad tags => 400 exact JSON before tag processing. |
 | R-44.1, R-45.1 | **I:** stringification/lowercase with duplicate/empty tags; ignore extra fields and supplied id. Check exact output. |
@@ -983,7 +984,7 @@ Additional checks, beyond the individual §6 criteria, each with an id that the 
 | Check | Evidence and assertion |
 |---|---|
 | X-1 AND duplicate stored tags | **I:** a note with `["a","a"]` does not match `?tags=a,b`; a note with both tags does. |
-| X-2 D-16 key boundaries | **I:** `makeApp({key})` accepts an inner space (`a b`); leading or trailing space, a character outside 0x21–0x7E other than a space between characters (for example a tab, or `é`), and an empty key are unusable. Check delete succeeds for the usable key and fails for each unusable key. **V:** review the full predicate. |
+| X-2 D-16 key boundaries | **I:** `makeApp({workspaceKey})` accepts an inner space (`a b`); leading or trailing space, a character outside 0x21–0x7E other than a space between characters (for example a tab, or `é`), and an empty key are unusable. Check delete succeeds for the usable key and fails for each unusable key. **V:** review the full predicate. |
 | X-3 R-27 simultaneous create | **I:** two simultaneous POSTs for the same fresh note yield 201 and 200 and one identical URL, recorded in TRACE under R-27. One pair does not prove every schedule. |
 | X-4 Share body limit | **I:** POST over 102,400 bytes to `/notes/1/share` for an existing note yields its normal share answer, not 413; the same body on POST `/notes` is the 413 control. |
 | X-5 §11 output and external effects | **P + V:** capture process output through exit and review code: the fake key is never output, no request log is emitted, nothing is written to disk and nothing is sent outside. Review records the limits of output observation. |
@@ -1083,7 +1084,7 @@ There is **no runtime outside service** to fake or call (README.md:11; §10). np
 | **Token** | 43 base64url characters from 32 random bytes (D-6), matched exactly as issued |
 | **Live link** | A link not yet revoked, whose note still exists, issued since the last restart (D-5, D-8, A-4) |
 | **Revoke** | `DELETE /notes/:id/share`. The token is removed and not remembered; it could work again only if the same 256-bit value were drawn again, a negligible chance, not zero (`docs/product.md:17`; D-5) |
-| **Boundary** | The operator's arrangement, outside the app, that exposes only `GET /share/<token>` to the public (A-5, not yet reviewed) |
+| **Boundary** | The operator's arrangement, outside the app, that exposes only `GET` and `HEAD` on `/share/<token>` to the public (A-5, not yet reviewed) |
 | **The freeze** | "Nothing else changes: the other behaviours stay as the code has them for now" (A1:12), read as A-3 option 1 |
 | **Must / Should / Later** | Must and Should are both built this cycle; Should is an edge an entry settled. Later is recorded, never built this cycle (section 6). |
 | **Observed example** | A behaviour seen in a run (DRIFT, RESEARCH) and kept by the freeze. It promises that example, nothing broader. |
