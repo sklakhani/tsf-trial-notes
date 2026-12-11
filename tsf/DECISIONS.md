@@ -131,7 +131,7 @@ Recommended: A, because it is your literal instruction ("Nothing else changes").
 If wrong: Easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the tag-filter requirement; SPEC 5, 6.
-Whose call: user (moved from supervisor on 2026-12-11. The S9 re-read panel showed that keeping today's parsing is not neutral under AND: `?tags=a,` and `?tags=a, b` (with a space) go from "the notes tagged a" to almost none. That changes what a user gets, so it is your call; tsf/checks/S9/repanel/skeptic/report.md, S-5)
+Whose call: supervisor (moved back from user on 2026-12-11 after the S10 consultant: keeping today's parsing carries out your own instruction, "Nothing else changes", and its effect under AND is disclosed here; only changing the parsing, option B, would be your call. tsf/checks/S10/consultant/report.md)
 Reviewed: not yet
 Applied: not yet
 
@@ -383,6 +383,6 @@ Recommended: A. Choose B or C if you would rather build less.
 If wrong: Moving them to Later costs nothing before the build.
 Consultant: not consulted.
 Affects: section 6.4 (R-40 to R-53); section 15.
-Whose call: user (scope)
+Whose call: supervisor (moved from user on 2026-12-11 after the S10 consultant: which tests demonstrate the freeze you already set is a verification choice, not scope. Moving a behaviour itself to Later would be your call. tsf/checks/S10/consultant/report.md)
 Reviewed: not yet
 Applied: not yet

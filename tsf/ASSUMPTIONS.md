@@ -40,7 +40,7 @@ Recommended: Option 1. If the people you mean are more specific, saying so chang
 If wrong: Nothing is built yet. A different audience mostly changes wording. Accounts would be a new cycle.
 Consultant: not raised by the S2 consultant.
 Affects: SPEC sections 1, 2, 7; R-roles; every requirement naming a caller.
-Whose call: user (a fact only the user has: who the product is for)
+Whose call: supervisor (moved from user on 2026-12-11 after the S10 consultant: the three roles are a model inferred from the routes, not a claim about your audience. If the people you mean are specific, or need accounts, tell us; that would be your call. tsf/checks/S10/consultant/report.md)
 Reviewed: not yet
 Applied: not yet
 
