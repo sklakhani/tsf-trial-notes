@@ -55,9 +55,9 @@ Applied: not yet
 About: What the `{url}` returned by `POST /notes/:id/share` contains. The server knows no public address (README.md: it serves on `PORT` only).
 Why it matters: A link built from the request's `Host` header can be made to point elsewhere by whoever sends the request. A path alone needs the client to add the host.
 Options: A. A path: `/share/<token>`. B. An absolute URL from a new setting `PUBLIC_BASE_URL`, and a path when it is not set. C. An absolute URL from the request's `Host` header.
-Chosen: A. `{url}` is a path, `/share/<token>`, relative to the server's own origin. Clients put the address they used to reach the server in front.
+Chosen: A. `{url}` is a path, `/share/<token>`, relative to the server's own origin. The caller puts in front the **public** address of the server, which the operator publishes to the workspace's callers (section 16). Behind A-5's boundary, that address is not the one the caller used to reach the API. (Reworded 2026-12-11 after the S9 panel, skeptic M-1 and flow walk F-5.)
 Why: Decision panel 1, unanimous (tsf/checks/panel/decision-1/RULING.md). The server knows no public origin (src/server.js:40–41). A path cannot be pointed elsewhere by a request.
-Recommended: A. It is the smallest, needs no new setting, and cannot be pointed elsewhere by a request. Its cost: the caller must put the server's own address in front.
+Recommended: A. It is the smallest, needs no new setting, and cannot be pointed elsewhere by a request. Its cost: the caller must know the public address and put it in front. If you want links ready to send as they come, choose B (a `PUBLIC_BASE_URL` setting).
 If wrong: Easy to change in one place; clients that stored paths keep working under B.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the share-link requirements; SPEC 5, 10, 16.
@@ -83,7 +83,7 @@ Applied: not yet
 About: How a share token is made and how long it lives. 32 bytes from the operating system's cryptographic random source (Node's built-in `crypto`), written in base64url (43 characters). It lives until it is revoked, its note is deleted, or the server restarts (A-4). No expiry time.
 Why it matters: "unguessable" (docs/product.md:15) is the only protection of a shared note.
 Options: 32 random bytes from `crypto` | a UUID v4 (122 random bits) | sequential or time-based ids (guessable).
-Chosen: 32 random bytes, base64url, no expiry beyond revocation, note deletion or restart. A token is looked up as the exact string that was issued (the key of an in-memory map), never by decoding it. Base64url decoding is lenient: two different strings can decode to the same bytes, and `+` and `/` are accepted (tsf/checks/S3/opus/research-b.md, finding 2, run). Route matching is case-insensitive in Express 4, but the token in the path keeps its case (finding 11, run), so `/SHARE/<token>` reaches the same route and the exact token still has to match.
+Chosen: 32 random bytes, base64url, no expiry beyond revocation, note deletion or restart. A token is looked up as the exact string that was issued (the key of an in-memory map), never by decoding it. Base64url decoding is lenient: two different strings can decode to the same bytes, and `+` and `/` are accepted (tsf/checks/S3/opus/research-b.md, finding 2, run). Route matching is case-insensitive in Express 4, but the token in the path keeps its case (finding 11, run), so `/SHARE/<token>` reaches the same route and the exact token still has to match. The lookup uses the route parameter as Express decodes it, compared exactly. So a percent-encoded spelling of the same characters (`%41` for `A`), or a trailing slash, opens the link, while any other change does not. (Refined 2026-12-11 after the S9 flow walk, F-6.)
 Why: 256 bits is far beyond guessing; built into the runtime, so no new dependency (RULES rule 17).
 Recommended: as chosen.
 If wrong: Easy to change.
@@ -98,8 +98,8 @@ About: What `GET /share/:token` returns, and what "read-only, no other routes ex
 Why it matters: The reader outside the workspace sees exactly this.
 Options: `{id, text, tags}` | `{text, tags}` (no id).
 Chosen: `{id, text, tags}`.
-Why: "returns the note" (docs/product.md:16) and the note is `{id, text, tags}` (docs/product.md:6). The id gives nothing a caller cannot already get from the open `GET /notes`.
-Recommended: as chosen.
+Why: "returns the note" (docs/product.md:16) and the note is `{id, text, tags}` (docs/product.md:6). For a workspace caller the id adds nothing, since `GET /notes` is open to them. For a link reader behind A-5's boundary, it reveals the note's place in the sequence of notes created since the last restart, and nothing else. (Reason corrected 2026-12-11 after the S9 panel, skeptic M-5: the first wording said the id gave a link reader nothing new, which is false behind the boundary.)
+Recommended: as chosen. If you want the outside reader to see the text and tags only, choose `{text, tags}`: an easy change now, and harder once readers rely on the id.
 If wrong: Easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: share-link requirements; SPEC 5, 7.
@@ -158,7 +158,7 @@ Why: README.md:3 and DRIFT M08.
 Recommended: as chosen.
 If wrong: wording only.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
-Affects: SPEC section 3 (Baseline, changes the documents need); the first ticket's "Documents to change first".
+Affects: SPEC section 3 (Baseline), which now gives the exact wording of every change to both documents. Each change lands with the ticket that builds what it describes (D-26).
 Whose call: supervisor
 Reviewed: not yet
 Applied: not yet
@@ -313,6 +313,62 @@ Recommended: A.
 If wrong: Easy to change later.
 Consultant: not consulted.
 Affects: SPEC 13.6; R-37, R-39.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-23   2026-12-11T05:40Z   run 3, S9 (from the flow walk, F-1, a Blocker)
+About: Requests under `/share/` that match no share route but carry a JSON body, for example `GET /share/x/y` or `PUT /share/T` with a malformed or oversized body. Under D-21 they pass the share router and reach `express.json()`, which answers 400 or 413 with a stack and server paths. That breaks D-14 for the public path.
+Why it matters: `/share/` is what people outside the workspace reach; it must never show a stack.
+Options: A. The JSON parser does not run for any request whose path is under `/share/` (matched as D-13 matches it: the prefix with the slash, without regard to case). No share route reads a body. Such requests then answer as the router does today for an unmatched path: Express's 404, carrying the D-13 headers. B. An app-level error handler that answers 404 JSON for any error on a path under `/share/` (path-only classification, after the parser). C. Mount the parser only on the old routes' paths: that changes how unknown paths with bad bodies answer today (beyond the freeze).
+Chosen: A.
+Why: It removes the cause instead of catching it. It changes nothing for any path outside `/share/`, and it keeps D-21's structure.
+Recommended: A.
+If wrong: A local change.
+Consultant: not consulted.
+Affects: SPEC 13.2; a new requirement in section 6 (R-71); section 15.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-24   2026-12-11T05:40Z   run 3, S9 (skeptic M-8; flow walk F-3)
+About: The answer to `POST /notes/:id/share` holds the token, but carries none of the D-13 headers (they are for paths under `/share/` only).
+Why it matters: A cache between the caller and the server could keep the token.
+Options: A. That answer, 201 or 200 alike, also carries `Cache-Control: no-store`, and nothing else is added. B. Nothing.
+Chosen: A.
+Why: One header on a new route's answer. It is the only answer besides the share route itself that carries a token. `DELETE /notes/:id/share` answers 204 with no body, so it needs none.
+Recommended: A.
+If wrong: Easy to remove.
+Consultant: not consulted.
+Affects: a new requirement (R-70); SPEC 13.2, 15; the docs wording in section 3.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-25   2026-12-11T05:40Z   run 3, S9 (skeptic M-3; builder M2)
+About: The ports the startup tests use, given that the same tests also run under plain `npm test` and in CI, where there is no network namespace.
+Why it matters: A fixed port that is taken makes a test fail for a reason unrelated to the product.
+Options: A. The startup tests try the assigned range 4301–4309 in order, moving to the next port when the child reports `EADDRINUSE`. They fail only if every port in the range is taken, or the child exits for any other reason. They live in one file and run one after another (section 13.5). B. Print the bound port in the listen line, so tests can use `PORT=0`: this changes the frozen listen line (DRIFT B16). C. Fixed ports with no fallback (section 13.5 as it stood): fragile outside the namespace.
+Chosen: A.
+Why: It works in the factory's namespace, under `npm test` and in CI, and it leaves the listen line as it is.
+Recommended: A.
+If wrong: Test-only.
+Consultant: not consulted.
+Affects: SPEC 13.5, 15, 16.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-26   2026-12-11T05:40Z   run 3, S9 (builder M5)
+About: When the user's documents change. Section 3 gives the exact new wording (D-11). If it all landed in the first ticket, `docs/product.md`, the source of truth, would describe behaviour that is not yet built at that ticket's cut.
+Why it matters: Every cut is meant to be a working product whose documents are true.
+Options: A. Each change lands with the ticket that builds what it describes, as that ticket's first commit: the README line and the delete-key text with the key ticket; the F3 heading and text with the share-link ticket. B. All in one ticket at the end. C. All in the first ticket.
+Chosen: A.
+Why: Every cut keeps the documents true.
+Recommended: A.
+If wrong: Easy to change in the ticket plan.
+Consultant: not consulted.
+Affects: SPEC 3; the tickets.
 Whose call: supervisor
 Reviewed: not yet
 Applied: not yet

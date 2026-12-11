@@ -60,3 +60,7 @@ Agents created: **0** against a plan of 0. One question asked (A-1) and answered
 | 2026-12-11 | 3 | S7 | Decision panel 2 seat A (Q1 token form, Q2 test seams, Q3 error placement) | claude / opus, high | 5700ff8b-c5a5-4ce1-b52d-f22718306d47 | archived after its report | 1 turn |
 | 2026-12-11 | 3 | S7 | Decision panel 2 seat B | codex / gpt-6.1-terra, high | 67adc599-83d3-48c8-a1a6-ed1ae57260e1 | archived after its report | 1 turn |
 | 2026-12-11 | 3 | S7 | Decision panel 2 seat C | codex / gpt-6.1-terra, high | 205037c7-9e41-402d-a05d-1b84727f236c | archived after its report | 1 turn |
+| 2026-12-11 | 3 | S9 | Flow walker (Grok's role) | claude / opus, high | 77dcb413-7dad-470e-8cc1-b1d7434e5709 | archived after its report | 1–2 turns |
+| 2026-12-11 | 3 | S9 | Panel: Fresh reader | codex / gpt-6.1-terra, high | f3954cac-eb2b-4d55-b268-35874242b696 | archived after its report | 1–2 turns |
+| 2026-12-11 | 3 | S9 | Panel: Skeptic | claude / opus, high | 7c8ca829-bc32-485e-b944-ebc0bcebf261 | archived after its report | 1–2 turns |
+| 2026-12-11 | 3 | S9 | Panel: Builder | codex / gpt-6.1-terra, high | f2b9c910-b31f-4eb3-aad2-375d7ce55f38 | archived after its report | 1–2 turns |
