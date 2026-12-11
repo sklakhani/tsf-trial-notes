@@ -303,11 +303,66 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
 **R-35 (Later): `{url}` is absolute when a public address is configured.** D-4 option B; LATER-9.
 - **R-35.1** Given a configured public address `P`, when a link is created, then `url` starts with `P`.
 
-## 7. Who may do what — drafted in S5–S8
+## 7. Accounts and access
 
-## 8. — drafted in S5–S8
+### 7.1 Accounts and sign-in
 
-## 9. — drafted in S5–S8
+Sign-up and sign-in are not applicable: the input and existing application have no account, user record, login or session (`src/server.js:3–36`; DRIFT B14 and “no statement or code about payment, accounts or sign-in” at DRIFT:195; A-2). There is no account recovery, per-user role administration or account deletion. The workspace key is a shared delete credential, not an identity; the share token is a bearer capability, not a login (docs/product.md:8,15–16; D-2, D-6). Roles below describe access, not authenticated identities; one person can occupy more than one role (A-2; S4 ruling 1 item 9).
+
+### 7.2 Access by route
+
+This table assumes A-5 option 1, which is **the user's urgent, unreviewed call**, and D-3 as chosen. The operator supplies an external boundary: only workspace people may reach the workspace API, and the public may reach only `GET /share/<token>` over HTTPS. The application does not implement that boundary; the existing listener serves HTTP. If the whole API is reachable from outside, anyone who reaches it can list all notes and create or revoke shares without a key (A-3, A-5; D-3; `src/server.js:19–26,39–41`). If A-5 option 2 is chosen, the key also gates create/list and share management (A-5; D-3); this table must then change.
+
+| Action | Workspace caller with API access | Operator / any caller holding the key and API access | Link reader outside the boundary | What the application needs |
+|---|---|---|---|---|
+| `POST /notes` create | Yes | Yes | Boundary denies | Reach route; no key (A-3; `src/server.js:9–17`) |
+| `GET /notes` and `GET /notes?tags=…` list/filter | Yes | Yes | Boundary denies | Reach route; no key; nonempty tag filter uses AND (A-3, D-9; docs/product.md:7,12) |
+| `DELETE /notes/:id` delete | Only with matching key | Yes, with matching key | Boundary denies | One `X-Workspace-Key` matching nonempty usable `WORKSPACE_KEY`; check before note lookup (docs/product.md:8; D-1, D-2, D-16) |
+| `POST /notes/:id/share` create/retrieve link | Yes | Yes | Boundary denies | Reach route, existing note; no key under D-3; returns same live link on repeat (D-3–D-5, D-8) |
+| `DELETE /notes/:id/share` revoke link | Yes | Yes | Boundary denies | Reach route and a live link; no key under D-3 (D-3, D-8) |
+| `GET /share/:token` read shared note | Yes, with live token | Yes, with live token | Yes, with live token | Exact issued token in the path; returns one note read-only (D-6, D-7) |
+
+The boundary column is an assumption about the operator's configuration, **not** enforcement by the app (A-5). Link readers can forward a link; anyone who obtains it and reaches the public route can read that note while it is live (D-6, D-7, D-13). The link response does not expose other notes or add other share routes, but the existing `GET /notes` remains open to anyone who can reach that endpoint (D-7; A-3).
+
+### 7.3 Limits and how access ends
+
+- A missing, wrong, blank or repeated delete header is refused before lookup; the 401 body and challenge are specified by D-2 and D-12. Raw duplicate header lines are rejected, including when their joined value would match the key (D-2). If `WORKSPACE_KEY` is unset, empty, has leading/trailing whitespace, or contains a character outside the permitted printable ASCII range (internal spaces allowed), the server starts, prints the D-1 warning, and every delete is refused (D-1, D-16). Changing the key requires restart (D-2); that restart also loses the notes and links (A-4). A holder of the old key loses delete access once the new process runs with a different valid key; the app cannot revoke one person's copy independently.
+- Workspace access ends when the operator's boundary prevents the caller reaching the API (A-5). There is no per-person account or app session to disable. Share management is not key-gated under D-3; any caller who reaches it can revoke an existing link.
+- A link reader's access ends on revocation, deletion of the note or process restart; there is no time-based expiry (D-5, D-6, D-8, A-4). Unknown or inactive tokens answer 404 (D-7). The server remembers only live tokens: a revoked token is removed and forgotten. If the same 256-bit value is drawn again later, the old link could work again, in the same process or after restart; the chance is negligible, **not zero**. A draw equal to a currently live token is repeated (D-5, as clarified at records `7c3a775`). Revocation cannot recall copies, forwarded links or previews already obtained (D-13).
+- There is no account-level access control or built-in public/private network separation. There is no specified note-count, list pagination or storage-size limit beyond the existing JSON body parser's limit; qs truncates over 1000 parameters in the observed case, with the consequences recorded in A-3 and RESEARCH O-B9/O-B10. These are limits of the present scope, not assurances of safety.
+
+## 8. Data
+
+### 8.1 Entities and fields
+
+There are no user, account, session, payment or database entities in this cycle (A-2, A-3; DRIFT:195; README.md:11). “Personal?” below means the value can contain or expose personal information depending on use; the input does not classify actual note contents or decide a legal category. Retention in the app means process memory, not copies made elsewhere (A-4; D-13).
+
+| Entity / field | Type and meaning | Personal? | Kept and deleted |
+|---|---|---|---|
+| Workspace note `id` | Number, assigned sequentially from 1 by the running app (`src/server.js:7,14`; DRIFT B09) | Can be linked to a person's note; not a user identity by itself | Lives in the note until authorized deletion or process restart; IDs restart at 1 in a fresh app (A-4; D-8). |
+| Workspace note `text` | String; original nonblank text is kept without trimming (`src/server.js:10–14`; DRIFT B02) | May contain personal or sensitive content; unknown until supplied | Same lifetime and deletion as its note. |
+| Workspace note `tags` | Array of strings; submitted elements are stringified and lowercased, duplicates and empty strings retained (`src/server.js:10,14`; DRIFT B06) | May contain personal or sensitive content; unknown until supplied | Same lifetime and deletion as its note; omitted tags default to `[]`. |
+| Live share token | 43-character base64url string from 32 cryptographically random bytes, used as the exact lookup string (D-6) | Bearer secret; can expose the associated note to its holder | In memory only until revoke, note delete or restart (D-5, D-6, D-8, A-4); no timer expiry. Removed on revocation, not retained as a revoked record (D-5 as clarified at `7c3a775`). |
+| Live share association | Association of one live token to one note; one live link per note (D-5, D-6) | Can connect a bearer capability to note content; treat as sensitive with the note | Removed with the token; new live-token collisions are redrawn. Data structure beyond D-6's in-memory map is not specified. |
+| Next note ID | Process-local number counter, initially 1 (`src/server.js:7,14`) | Not a user record; its value can reveal creation activity | Process lifetime; reset on restart. It is not an independently deletable note. |
+
+The returned `url` is a **relative path**, `/share/<token>`, not a separately persisted entity; the client supplies the public origin (D-4). A live share returns only `{id,text,tags}` for that note (D-7). Data format for the association and token storage must satisfy D-5/D-6, not add a new persistent entity. Because the server forgets revoked tokens and all memory on restart, the old token could be randomly drawn again; D-5 explicitly calls the chance negligible, not zero.
+
+### 8.2 Outside the note and share store
+
+- `WORKSPACE_KEY` is an operator-provided environment string, not a note field or account; it is a shared secret and may be sensitive. It remains in the server's environment for that process, and changing it requires restart (D-1, D-2, D-16). This specification does not establish how the operator's environment is stored or erased outside the process. `PORT` is an operator-provided environment value or default `3000`, not note data (`src/server.js:40–41`; README.md:8); its external retention is likewise not specified.
+- The existing listener logs `notely on :<port>` at startup (`src/server.js:41`); D-1/D-16 add the specified warning when delete is disabled. Existing malformed input can produce stack frames and absolute server paths in error responses and logs in the observed environment (DRIFT B05; RESEARCH O-B8/O-B9; A-3). This is retained under the freeze. The application has no specified request/audit log, log retention period, or log deletion policy; do not infer their absence in the operator's infrastructure.
+- The external boundary, HTTPS termination, clients, browsers, intermediaries and recipients are outside this store (A-5; D-13). Share URLs contain the bearer token in the path; URL-bearing logs, history, forwarding and previews can retain it or note content outside the app. Their actual configuration, retention, personal-data content and deletion are not specified (RESEARCH O-B11; D-13). `no-store`, `no-referrer` and `noindex` are response directives, not a guarantee that copies disappear (D-13). The user supplies and operates the boundary; this cycle does not build or configure it (A-5; §4 OUT-4).
+
+### 8.3 Migration and deletion on deployment
+
+There is no persistent database or migration of stored records (README.md:11; A-4). A deployment that stops/restarts the existing process loses its in-memory notes and resets the counter; the new process starts empty. Existing clients must create notes again; this version does not transfer them. Future live links are likewise lost at restart; there are no existing F3 links in the baseline (docs/product.md:14; A-4). This describes a restart-based deployment, not a promise about any unexamined deployment method. A new process has its own store; no cross-process shared state is specified (A-4).
+
+## 9. Money
+
+Money features are not applicable: no pricing, billing, payment, subscriptions, refunds, purchases, taxes or financial records are specified in the product input or existing app (DRIFT:195; `src/server.js:3–36`; A-2, A-3). “SaaS” in README.md:3 does not establish a price or payment flow. There is no in-product charge or money entity specified by this cycle.
+
+The operator is responsible for arranging the external access boundary and HTTPS described by A-5. Any hosting, network, certificate or operational costs depend on the operator's choices; the input gives no provider, price or cost allocation beyond that responsibility. This factory does not purchase, deploy or configure those services (A-5; §4 OUT-4; RULES rule 3).
 
 ## 10. — drafted in S5–S8
 

@@ -1,0 +1,7 @@
+# S5 draft note — Astra
+
+Read records commit 4356585 inputs and S4 ruling; wrote only SPEC sections 7–9 on a copy of its SPEC. D-5's revoked-token retention was ambiguous: I asked the supervisor, who ruled in D-5 at records 7c3a775 that revoked tokens are forgotten, live collisions redrawn and later reuse negligible rather than impossible. I read that entry only at the newer commit; the SPEC base remains 4356585. A-5's HTTPS boundary and A-2/A-3/A-5 user calls remain unreviewed assumptions, not claims the factory has configured or verified a boundary.
+
+Reasoned from input: note and tag data may be personal depending on content; bearer links and key are sensitive; costs may arise externally, but no price or provider is specified. The input does not settle external log or recipient-copy retention, or exact internal share-association representation, so the draft leaves those unspecified. A restart-based deployment loses in-memory data; other deployment methods were not inferred. No new requirement, product code, TRACE row, deployment, external research or test was added. Earlier runtime and external-source observations are attributed to their records, not rerun here.
+
+Checked: source and decision text, section replacement boundaries and pre-commit scope/secret scan. Not checked: a deployed boundary, operator infrastructure, actual note contents, external copies or actual costs; no runtime test was run.
