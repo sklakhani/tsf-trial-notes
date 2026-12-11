@@ -44,8 +44,8 @@ Nothing was caught by a goldfish, a panel or CI in this run: none ran (the run e
 
 Agents created: **0** against a plan of 0. One question asked (A-1) and answered: options 1 and 3 together. No stage ran, no fix rounds, no defects caught.
 | 2026-12-10 | 3 | setup | Supervisor (self) | claude / opus, high | a56e8817-d62b-46e1-a3f2-e83185b07e01 | ends the run | — |
-| 2026-12-10 | 3 | setup | Opus (worker) | claude / opus, high | 16084fc1-5cd3-4980-86f4-a125ab11dbd8 | | |
-| 2026-12-10 | 3 | setup | Astra (worker) | codex / gpt-6.1-terra, high | 75fbd3ee-df15-4e0b-b6f3-b74be24fcd1a | | |
+| 2026-12-10 | 3 | setup | Opus (worker) | claude / opus, high | 16084fc1-5cd3-4980-86f4-a125ab11dbd8 | archived at the end of run 3 | drafter S4, S7; checker S3, S5, S6, S8, S9; about 30 turns |
+| 2026-12-10 | 3 | setup | Astra (worker) | codex / gpt-6.1-terra, high | 75fbd3ee-df15-4e0b-b6f3-b74be24fcd1a | archived at the end of run 3 | drafter S3, S5, S6, S8; checker S4, S7, S9; about 30 turns |
 | 2026-12-10 | 3 | setup | Grok, Neon | grok, antigravity | — | **not created**: both harnesses disabled ("Enable it in Settings → Providers") | 0 |
 | 2026-12-10 | 3 | S2 | Consultant (goldfish) | codex / gpt-6.1-terra, high | da0fe71f-7845-48ba-9cfd-8b78b49f08a9 | archived after its report | 1 turn |
 | 2026-12-10 | 3 | S3 | s3check (checker in Grok's seat) | claude / sonnet, high | fa255baf-ae03-42ab-ad91-f352cfc1d862 | archived after S3 closed | key, check, two delta checks; 4 turns |
@@ -69,3 +69,41 @@ Agents created: **0** against a plan of 0. One question asked (A-1) and answered
 | 2026-12-11 | 3 | S9 | Re-read panel: Builder | codex / gpt-6.1-terra, high | 6d786bf1-b298-43ef-bf8e-02945fb74fb0 | archived after its report | 1–2 turns |
 | 2026-12-11 | 3 | S9 | Blessing (r1) | codex / gpt-6.1-terra, high | adcfdc39-e743-40b6-9557-3502745f8083 | archived after its report | 2 turns |
 | 2026-12-11 | 3 | S10 | Consultant (entries) | codex / gpt-6.1-terra, high | d0acbbc4-3f73-4fc1-a288-26c1449da197 | archived after its report | 1 turn |
+
+### Run 3 (spec run, S2 to S10)
+
+Agents created: **24** against a plan of about 24. Not counted: the supervisor itself, and Grok and Gemini, both refused by the installation.
+
+| Stage | Agents | Fix rounds | Result |
+|---|---|---|---|
+| S2 | Opus, Astra (accounts); consultant; decision panel 1 (3) | — | closed; entries A-2 to A-5, D-1 to D-11; panel settled D-1, D-3, D-4, D-5 |
+| S3 | Astra (slices a, c; merge), Opus (slice b; checker), s3check | 2 rounds | closed |
+| S4 | Opus (draft), Astra, s4check | 2 rounds + a supervisor edit (checked) | closed; 69 requirements |
+| S5 | Astra (draft), Opus, s5check | 1 round + a supervisor edit (checked) | closed |
+| S6 | Astra (draft), Opus, s6check | 1 round + two supervisor edits (checked) | closed |
+| S7 | Opus and Astra (proposals), Opus (writer), s7check; decision panel 2 (3) | 1 round + supervisor edits (checked) | closed; D-19 to D-22 |
+| S8 | Astra (draft), Opus, s8check | 1 round + supervisor edits (checked) | closed |
+| S9 | flow walker; panel (3); whole-spec checks by Opus and Astra; re-read panel (3); blessing | fixes in one round by Opus and Astra; supervisor edits after the re-read and the blessing (each checked) | r1 frozen, blessed (65/100), r2 frozen |
+| S10 | consultant | — | readiness reported (W5, W8 fail, as in any spec run) |
+
+Defects that led to a change, by who caught them (the main ones):
+
+| Caught by | Stage | What |
+|---|---|---|
+| S2 consultant | S2 | The share link means nothing while `GET /notes` is open to whoever holds it (A-5); restart and id reuse; the unset key |
+| Opus (research) | S3 | `timingSafeEqual` throws on unequal lengths; `===` fails open; RFC 9110 requires a challenge on 401; `?tags[toString]=x` crashes on the line the AND change edits; Node 22 end of life |
+| s3check | S3 | `GET /share/%E0%A4%A` leaks a stack before any handler (D-14); a fabricated Notion quote; OWASP's 128-bit statement |
+| s4check, Astra | S4 | Empty filter contradiction; open share management untested; a repeated header could equal a key "k, k" (D-2); "never works again" overclaimed (D-5); D-11 contradicting D-3 |
+| Opus, s5check | S5 | A key with spaces or non-ASCII can never match (D-16); no HTTPS in the spec (A-5); OPTIONS answered without headers (D-13); the misleading warning text (D-1) |
+| s6check, Opus | S6 | No HTTPS risk row; CI on node20 actions; `node:net` needed for repeated headers |
+| decision panel 2 seat A | S7 | Under env-defaulted `makeApp`, the test environment's key would leak into tests (D-20); plain-object store and `__proto__` |
+| s7check, Astra | S7 | Bare `/share` would carry the headers; the wrong-method edge (D-22); experiment claims overstated |
+| s8check, Opus | S8 | "exit 0" alone hides skipped tests; tests must fail on today's code; parallel test files collide on fixed ports |
+| flow walker | S9 | Bodies under `/share/` reach the parser and leak stacks (D-23, a Blocker) |
+| panel builder, Opus, Astra | S9 | Literal backslashes in the copy-ready document text (section 3) |
+| panel skeptic | S9 | `POST` share returns the token without `no-store` (D-24); ports outside the namespace (D-25); D-7's false reason; the tag parse not neutral under AND (D-9) |
+| re-read panel | S9 | R-36.5's row against R-70; X-2's option name; R-6.1 against the precomputed digest |
+| blessing, Astra, Opus | S9 | The boundary rule: dot segments, encoded and raw backslashes could reach `/notes` at a normalising proxy |
+| S10 consultant | S10 | D-9, D-27 and A-2 were not really the user's calls |
+
+Nothing was caught by CI: CI never runs in this trial.

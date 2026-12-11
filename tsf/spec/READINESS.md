@@ -21,3 +21,14 @@ Revision measured: **r2** (`tsf/spec/SPEC.md`, frozen in run 3; the commit is in
 - Blessing confidence on r1: 65/100. Its view: 68 with R-48, R-49 and R-52 moved to Later (recorded against D-27).
 
 **What is left before a READY verdict:** the user answers A-5 (urgent) and A-3, or delegates them, or moves what depends on them to Later. The user also confirms the blessing's paraphrase. Nothing else in the table fails.
+
+## Order of the review (for the next run)
+
+Built from the S10 consultant's ranking (`tsf/checks/S10/consultant/report.md`) and section 5's rules. Riskiest first:
+
+1. **What moved since run 3** (Step 2): nothing yet. The user's answer to A-1 is taken up in r2.
+2. **The blessing's paraphrase** (`tsf/checks/S9/blessing/report.md`, "What it proposes" and "How the product works as described"), shown with what changed for r2 (`tsf/checks/S9/blessing/RULING.md`). This is W8.
+3. **A-5 (URGENT)**: who can reach the server; the boundary and HTTPS, or the key on creating and listing notes. If option 2 is chosen, D-3 follows, and R-21.1, R-22, R-40.1, R-46, R-53, section 7.2 and section 3's change 5 change.
+4. **A-3**: the freeze. Option 1 keeps today's behaviour, including the known weaknesses. Option 1a adds a global handler that hides stacks. Option 2 fixes B05 and its query twin. Option 3 puts the key on creating and listing notes.
+5. **One item for everything settled by a decision panel or the supervisor**, one line each, panel ones marked: D-1 to D-27 and A-2, A-4, A-6. The user may overrule any. Worth showing as choices the user may prefer: D-4 option B (absolute links from a `PUBLIC_BASE_URL` setting); D-7 `{text, tags}` (no id for outside readers); D-9 option B (trim spaces and drop empty tags; it changes today's parsing); D-17 option B (a minimum key length); D-18 option B (a speed target); D-27 options B and C (fewer freeze tests).
+6. **The open floor.**

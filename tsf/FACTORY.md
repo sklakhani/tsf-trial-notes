@@ -193,3 +193,11 @@ An estimate, not a limit. Providers answering: Claude (`claude`) and GPT (`codex
 | S10 consultant | 1 | codex `gpt-6.1-terra` high |
 | Other decision panels (allowance) | up to 6 | as the S7 panel |
 | **Total** | **about 24** | |
+
+### Run 3 outcome
+
+- The specification is frozen as **r2** (`tsf/spec/SPEC.md`, 17 sections, 71 requirements: 20 Must, 39 Should, 12 Later). The blessing gave r1 a confidence of 65/100. Readiness: `tsf/spec/READINESS.md` (W5 and W8 fail, as they must in a spec run).
+- Waiting for the user: two entries, A-5 (urgent) and A-3, then the blessing's paraphrase. Thirty other entries are settled by a decision panel or the supervisor, and are listed for the user in one item.
+- Records pull request: none (the user's override, point 3). Compare link: https://github.com/sklakhani/tsf-trial-notes/compare/main...tsf/records
+- Agent worktrees removed; their local branches `tsf/w/3-*` are kept, never pushed. The records worktree stays.
+- Each `codex` agent asked to read the whole specification first returned partial reads, because its tool output was truncated. Each was asked once to read in 80-line chunks, and then read every line. A brief for a codex reader should ask for chunked reads from the start.
