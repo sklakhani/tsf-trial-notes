@@ -13,7 +13,7 @@ About / Why it matters / Options / Chosen / Why / Recommended / If wrong / Consu
 About: What deleting a note does when the server was started without `WORKSPACE_KEY`, or with it set to an empty string. docs/product.md:8 says the header must match "the server's `WORKSPACE_KEY` env var", and does not say what happens when there is none.
 Why it matters: Today anyone can delete. After this change, an operator who has not set the key either loses the ability to delete, or keeps an open delete without knowing it.
 Options: A. Fail closed: every delete returns 401, the server still starts and prints one warning line that deletes are disabled. B. The server refuses to start without a non-empty key. C. Fail open: deletes need no key when none is set.
-Chosen: A. Fail closed: when `WORKSPACE_KEY` is unset or empty, every delete returns 401 and deletes nothing; the server still starts and prints one warning line that deletes are disabled. An empty value counts as unset, so an empty header can never match it.
+Chosen: A. Fail closed: when `WORKSPACE_KEY` is unset or empty, every delete returns 401 and deletes nothing; the server still starts and prints one warning line that deletes are disabled. The line goes to standard error when the server starts, and reads: `notely: WORKSPACE_KEY is not set; deleting notes is disabled` (ruled 2026-12-11, at Opus's S4 question Q3). An empty value counts as unset, so an empty header can never match it.
 Why: Decision panel 1, unanimous (tsf/checks/panel/decision-1/RULING.md). It is the document's own wording: no header can match a key that is not set (docs/product.md:8). The server keeps starting as it does today (src/server.js:39–41).
 Recommended: A. It matches the document's words (a missing or wrong key returns 401, and nothing can match an unset key), keeps creating and listing working (the freeze, A-3), and never deletes without a key. B stops a working product from starting at all; C silently keeps the drift the user asked to close.
 If wrong: Easy to change before or after the build: one condition at startup or in the handler.
@@ -111,8 +111,8 @@ Applied: not yet
 About: The answers of the share routes at their edges. `POST /notes/:id/share` for a note that does not exist: 404 `{"error": "not found"}`; success: 201 with `{url}` when a link is made (200 with the same `{url}` if one already exists, under D-5 option A). `DELETE /notes/:id/share`: 204 when a live link was revoked; 404 `{"error": "not found"}` when the note does not exist or has no live link. Deleting a note revokes its link.
 Why it matters: Clients and tests need one answer for each case.
 Options: as written | revocation always 204 (idempotent) | creation always 200.
-Chosen: as written.
-Why: Same codes the code already uses for notes (201 on create, 204 on delete, 404 when missing; src/server.js:16, 31, 33).
+Chosen: as written. The two `/notes/:id/share` routes read `:id` exactly as `DELETE /notes/:id` does today, with `Number(req.params.id)` (DRIFT B11): `0x7` finds note 7, and anything that is not a number of an existing note gives 404. (Ruled 2026-12-11, at Opus's S4 question Q1.)
+Why: Same codes the code already uses for notes (201 on create, 204 on delete, 404 when missing; src/server.js:16, 31, 33). One way to read an id across the API, under the freeze.
 Recommended: as chosen.
 If wrong: Easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
@@ -195,12 +195,26 @@ Applied: not yet
 About: What the public share route answers when its path cannot be decoded, or when anything else goes wrong inside it. s3check ran a throwaway Express 4.22.3 app: `GET /share/%E0%A4%A` returns 400 with a `URIError` page that shows the stack and absolute paths. The router raises it before any handler runs (tsf/checks/S3/s3check/check.md, S5). The same 500-with-stack page follows any error thrown inside the handler, because the default handler prints the stack unless `NODE_ENV` is `production` (RESEARCH.md, Opus's error-handler finding).
 Why it matters: `/share/` is the route people outside the workspace reach. It should show them nothing but the note or "not found".
 Options: A. An error handler for paths under `/share/` only: any error there answers 404 `{"error": "not found"}` with the D-13 headers, and no stack. Every other route keeps its present behaviour (the freeze, A-3). B. A global error handler without stacks: it fixes B05 too, but changes every route (beyond the freeze). C. Nothing: the share route leaks a stack on malformed input.
-Chosen: A.
-Why: It is new behaviour on a new route, so the freeze does not cover it, and it leaves the old routes untouched. 404 rather than 400 keeps one answer for every link that does not work, so a malformed path tells a stranger nothing more than an unknown one.
+Chosen: A, covering the three new routes: paths under `/share/`, and the two `/notes/:id/share` routes (for example `POST /notes/%E0%A4%A/share`). Any error raised on them answers 404 `{"error": "not found"}` with no stack; the D-13 headers are sent only on `/share/` responses. (Extended 2026-12-11, at Opus's S4 question Q2.)
+Why: It is new behaviour on new routes, so the freeze does not cover it, and it leaves the old routes untouched. 404 rather than 400 keeps one answer for every link that does not work, so a malformed path tells a stranger nothing more than an unknown one.
 Recommended: A. If you also choose A-3 option 2 (fix B05), B becomes the simpler way to do both.
 If wrong: Easy to change.
 Consultant: not consulted.
 Affects: share-link requirements; SPEC 5, 11, 14.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
+
+## D-15   2026-12-11T01:20Z   run 3, S4   (ruling under RULES rule 14)
+About: How the specification shows that two known weaknesses are kept as they are, under the user's freeze (A-3): `POST /notes` with `"tags": "x"` and `GET /notes?tags[toString]=x` both answer 500 with a stack today.
+Why it matters: A test that asserts the whole 500 page would pin a leak in place and make fixing it later look like a regression.
+Options: A. A test asserts the status code only (500), never the body, and is named and commented as a known weakness kept under A-3, to be replaced when that is fixed. B. No test: the requirement is checked by review only. C. A test asserts the whole response.
+Chosen: A.
+Why: It proves the freeze held, so the AND change did not silently change the parsing, without endorsing the leak.
+Recommended: A. If you choose A-3 option 2 (fix B05), these become tests for 400 instead.
+If wrong: Easy to change.
+Consultant: not consulted.
+Affects: the preservation requirement for malformed tags (S4 draft R-25); SPEC 6, 15.
 Whose call: supervisor
 Reviewed: not yet
 Applied: not yet
