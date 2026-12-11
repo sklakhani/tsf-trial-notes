@@ -924,6 +924,8 @@ This plan maps **every Must and Should criterion in §6** to evidence; Later R-5
 
 ### 15.2 Criterion-to-evidence map
 
+Coverage check at records `9effdf4` plus this mapping edit: 107 Must/Should criterion IDs found in §6, 107 present in §15.2 or its review list, none missing (script run; this is mapping coverage, not test execution).
+
 Each criterion below has its own evidence; ranges enumerate every numbered criterion in that range, not merely a representative case. Exact givens, status, body and headers are in §6 and remain authoritative. Test names may carry the criterion ID; the final test file/line and result belong in TRACE.
 
 | Criterion | Evidence and assertion |
@@ -938,7 +940,7 @@ Each criterion below has its own evidence; ranges enumerate every numbered crite
 | R-68.1, R-69.1 | **P + N:** respectively fake padded and non-ASCII key; capture D-1 warning, send each exact raw header variant and omission, verify 401 and retained note. |
 | R-9.1 | **P:** unset key, start and POST/GET; verify 201/200 and exact list. |
 | R-10.1, R-10.2 | **P:** separately start unset and empty configurations for .1, usable fake key for .2; assert exactly the specified stderr warning / no warning and stdout listen line. |
-| R-11.1, R-12.1, R-13.1 | **I:** absent key on missing id => 401; valid key on missing id => 404 JSON; valid key and `0x7` => 204 and note 7 absent. |
+| R-11.1, R-11.2, R-12.1, R-13.1 | **I:** absent key on missing id => 401; wrong key on missing id => 401; valid key on missing id => 404 JSON; valid key and `0x7` => 204 and note 7 absent. |
 | R-14.1–R-14.5 | **I/N:** missing header with configured key, unset key with supplied header, wrong key, repeated raw header lines, and unusable key; assert each 401 has the exact JSON error and challenge. |
 | R-15.1, R-15.2, R-15.3 | **I:** four notes in specified order; AND `a,b`, single `a`, and no-match `a,z`; assert 200 and exact IDs/order or empty list. |
 | R-16.1, R-16.2 | **I:** empty tag parameter and absent tag parameter each return both notes newest first. |
@@ -957,7 +959,7 @@ Each criterion below has its own evidence; ranges enumerate every numbered crite
 | R-32.1, R-32.2 | **I + F; .2 also C:** new instance returns 404 for old link; create same numeric ID and share with controlled different bytes, then old URL remains 404 and new one returns only new note. |
 | R-33.1, R-33.2, R-33.3 | **I:** POST missing note, DELETE existing note with no link, DELETE missing note; each 404 exact JSON. |
 | R-34.1, R-34.2, R-34.3 | **I:** share ID `0x7`; POST invalid `abc`; DELETE invalid `abc` while a live link remains usable. Check §6 status/body. |
-| R-35.1, R-35.2, R-35.3 | **I + C:** noncanonical decoding alias (first assert it decodes to the same bytes as the issued token), changed token case, and `/SHARE/T` path case with same exact live token; check 404/404/200. |
+| R-35.1, R-35.2, R-35.3, R-35.4, R-35.5 | **I + C:** noncanonical decoding alias (first assert it decodes to the same bytes as the issued token), changed token case, and `/SHARE/T` path case with same exact live token; check 404/404/200. Use a controlled token with a letter; percent-encode that letter (`%41` for `A`) and check 200 with the note; `/share/T/` likewise gives 200 with the note (D-6). |
 | R-36.1, R-36.2, R-36.3, R-36.4 | **I:** live GET, unknown GET, HEAD and OPTIONS; assert each of the three exact D-13 headers, respective statuses, empty HEAD body and OPTIONS `Allow: GET,HEAD` as §6 states. |
 | R-36.5 | **V — review plus I:** inspect headers set before routing for every method under `/share/`, case-insensitively and nowhere else; test GET `/share` and `/SHARE` have none of the three, and GET `/share/T` and `/SHARE/T` have all three (S7 ruling 1 item 1, D-13). Also check `/sharex`, GET `/notes`, and POST `/notes/1/share` carry none of the three headers. |
 | R-37.1, R-37.2, R-37.3 | **I/N:** malformed encoded parameter for GET share, POST notes-share and DELETE notes-share; assert 404 JSON/no stack, with D-13 headers for the share path. Also test `PUT /notes/%E0%A4%A/share` => 404 JSON (D-22), recorded under R-37/R-39. |
@@ -970,8 +972,8 @@ Each criterion below has its own evidence; ranges enumerate every numbered crite
 | R-46.1, R-46.2 | **I:** no-key empty list and full three-note list newest first. |
 | R-47.1, R-47.2 | **F + I:** fresh instance empty; first create yields id 1 and 201. |
 | R-48.1, R-48.2, R-49.1 | **I:** string tags, null tags and `tags[toString]` yield 500; assert **status only**, never stack body; tests named/commented as frozen weakness (D-15). |
-| R-70 | **I:** first and repeated POST `/notes/:id/share` return 201 and 200 respectively, each with `Cache-Control: no-store` (D-24). |
-| R-71 | **I:** malformed and oversized JSON bodies on unmatched paths under `/share/` return 404 with all three D-13 headers and no stack; control POST `/notes` with `{` returns 400 (D-23). |
+| R-70.1, R-70.2 | **I:** first and repeated POST `/notes/:id/share` return 201 and 200 respectively, each with `Cache-Control: no-store` (D-24). |
+| R-71.1, R-71.2, R-71.3 | **N:** send GET `/share/x/y` with JSON body `{` using `node:http` or `node:net` (fetch refuses a GET body); assert 404, all three D-13 headers, no stack line or file path. **I:** PUT `/share/T` with a live token and a JSON body over 102,400 bytes returns 404 with all three headers, not 413; control POST `/notes` with JSON `{` returns 400 (D-23). |
 | R-50.1, R-51.1, R-52.1 | **I:** object query returns `[]`; exactly 102,401-byte JSON => 413 and no note, with 102,400 bytes as a control; baseline `X-Powered-By` header remains. |
 | R-53.1 | **I + V:** run the two named pre-existing tests and diff against the baseline to verify they remain byte-identical. |
 | R-54.1, R-55.1 | **V — review/diff only:** inspect each document change against section 3’s exact wording, with each change in the ticket that builds the described behavior (D-11, D-26). No user document changes before gate (RULES rule 15). |
