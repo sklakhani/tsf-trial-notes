@@ -302,3 +302,17 @@ Affects: SPEC 13; R-36 to R-39.
 Whose call: panel
 Reviewed: 2026-12-11: decision panel 2, unanimous A
 Applied: not yet
+
+## D-22   2026-12-11T04:30Z   run 3, S7 (from s7check's check, F2)
+About: Requests that match the path pattern of a new route but use another method, when the path cannot be decoded: for example `PUT /notes/%E0%A4%A/share`. Express decodes the path before it checks the method, so under D-21 the share router's error handler answers them with 404 `{"error":"not found"}`. Today the same request gets Express's HTML page "Cannot PUT", also with status 404 (tsf/checks/S7/opus/experiment.md, x9).
+Why it matters: The user froze every other behaviour (A-3). This is a request no client makes on purpose, to a path the new feature now owns.
+Options: A. Accept it. A request whose path matches a new route's pattern belongs to the share feature, and D-14 covers it: the status stays 404, only the body differs, and no old route (`/notes`, `/notes/:id`) is affected. Section 13 states it as an edge. B. A method-aware error boundary that keeps the HTML page for other methods: more code, and a second copy of Express's matching (what D-21 rejected).
+Chosen: A.
+Why: The freeze covers the behaviour of the existing routes. This path matches no existing route; it is the new routes' territory. Status unchanged.
+Recommended: A.
+If wrong: Easy to change later.
+Consultant: not consulted.
+Affects: SPEC 13.6; R-37, R-39.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
