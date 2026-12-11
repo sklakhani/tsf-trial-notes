@@ -1,0 +1,69 @@
+# S4 independent check — Astra
+
+Compared records commit `e60208863000f080519a1f786f74e63f24bc742f` with my key `bad21e22511c0863aee1540cbc49aef1e1354a36`, committed before the draft. Read SPEC §§1, 2, 4, 5, 6, 17; TRACE; Opus's draft note; and the updated entries, including D-1, D-8, D-14 and D-15. Checked differences against the named product input, source, audit and entries. No other checker's key was read. Results below are **reasoned**, not product/test execution. The key is not authority: the updated entries and input prevail over it.
+
+## PASS/FAIL per key item
+
+| Key item | Result | Evidence / limitation |
+|---|---|---|
+| Form and trace | **FAIL** | SPEC:157–304 has 35 IDs and TRACE has one row each with matching IDs and criteria, but several criteria omit setup/action or do not verify the full requirement; R-25 is a catch-all. See M1–M5, S1. |
+| Roles | **PASS** | §2 and §5 attribute A-5's boundary to the operator and mark A-2/A-5 unreviewed; credentials are not accounts. S5 clarifies overlap. |
+| In scope | **FAIL** | §4.1 lists the three changes and D-1–D-15, but preserving all other behaviour is not in the table and R-25 does not make it testable (M2). |
+| Out of scope | **PASS** | §4.2 covers accounts, persistence, boundary deployment and unrelated changes; no promise of a built proxy. |
+| Later | **PASS** | §4.3 records weaknesses and Node upgrade without presenting them as delivered; 1000 parameter truncation is explicit. |
+| 1. Existing creation and tags | **FAIL** | R-23 covers one create and blank text, but not omitted tags, exact untrimmed text, tag coercion/duplicates/empty values, ignored fields, IDs and missing/non-string text; M2. |
+| 2. Existing input failures | **FAIL** | §5.3 and R-25.3 mention several errors, but freeze has no observable criteria for malformed JSON, non-JSON, input size or non-string/missing text. The blanket claim for all non-array inputs exceeds the observed examples; M2/M6. |
+| 3. Existing list | **FAIL** | R-24 tests ordering/no key, but not empty array or all notes; M2. |
+| 4. In-memory state | **FAIL** | R-21 covers links after a fresh instance, not note reset, ID reuse and separate instance isolation; M2. |
+| 5. Correct-key deletion | **PASS** | R-1, R-6.2, R-17 test normal removal, missing ID and share invalidation; Number syntax is only explicitly checked on new share routes under updated D-8. Preserve old delete parsing under M2. |
+| 6. Missing/wrong/duplicate key | **FAIL** | R-2/R-3/R-6/R-7 cover examples but do not enforce D-2's SHA-256 and timingSafeEqual, and duplicate test handles only key `k`; M3. |
+| 7. Unset/empty key and startup | **PASS** | R-4/R-5 and flow follow updated D-1's exact stderr warning; key rotation restart is explicit. R-4 examples do not exhaust all headers/IDs (S1). |
+| 8. Existing delete test ruling | **PASS** | R-1.2, R-2.1, R-3.1 reflect D-10's stronger replacement. |
+| 9. AND semantics | **FAIL** | R-8 examples distinguish OR but its title says `?tags=` matches every listed tag, directly conflicting with R-9.1 (M1); additional test edges S1. |
+| 10. Filter parsing/frozen failure | **FAIL** | R-9 checks empty, case, trailing comma and repeated parameters; no explicit whitespace/empty-tag positive case, 1000-cut behaviour in criteria, or general parser preservation. R-25.3 correctly follows D-15 status-only test; M2/S1. |
+| 11. Share creation and retry | **FAIL** | R-10/R-15/R-16 cover status/path/retry but no observable requirement that POST/DELETE share need no key, as D-3 chooses (M4). |
+| 12. Token construction/matching | **FAIL** | R-11 verifies source and shape, R-18 checks alias/case; no requirement prevents token reuse after prior revocation/restart, or tests collision handling and prior token versus reused note ID (M5). Random sampling alone does not establish unguessability. |
+| 13. Shared view / response headers | **FAIL** | R-12 shows exact note; R-19 checks 200/404 headers, but D-14 requires handling **any** error on the new routes and R-20 only exercises decoding failure (M5). Heading “keep nothing” overpromises (S2). |
+| 14. Revocation/lifetime | **FAIL** | R-14–R-17/R-21 cover basic cases, but no independent-share isolation, no repeat-revoke criterion beyond no-link, no post-restart note-ID reuse case, no explicit no-key access or unconditional never-reuse mechanism (M4/M5; S1). |
+| Ambiguities and hazards | **FAIL** | A-5 is flagged; D-1 exact text and D-8 ID semantics are now resolved, so my key's earlier uncertainty there is superseded. Other material conflicts remain: repeated headers, error handling, priority, route scope and wording (M1–M6, S2–S5). |
+| Glossary | **PASS** | §17 defines note, workspace, roles, key, token, live/revoked and boundary; relative path concept is explained in §5.3. S5 clarifies role overlap. |
+
+## Defects
+
+### MUST FIX
+
+**M1 — SPEC:198–205, R-8 versus R-9: empty query contradicts itself.** R-8 calls `?tags=` a filter matching every listed tag; R-9.1 and D-9 say that exact query is unfiltered. **Fix:** title R-8 “A nonempty tag filter returns only notes carrying every parsed listed tag”; retain explicit empty-query behaviour in R-9 and describe the 1000-parameter parser limit (A-3), avoiding an unconditional claim about silently discarded values. Update TRACE R-8 wording if necessary.
+
+**M2 — SPEC:259–271 and TRACE R-23–R-25: freeze lacks independently testable behaviours.** The user says “the other behaviours stay as the code has them for now” (answer:12); A-3 chooses to preserve current parsing and error behaviour. R-25's generic “unchanged” permits different interpretations; passing two single-example tests does not verify most baseline behaviour. **Fix:** split preservation into atomic, traceable requirements with observable Given/When/Then cases at minimum: omitted tags => `[]`; valid original text including surrounding spaces retained; missing/non-string text => 400; tags coerced/lowercased with duplicates and empty elements retained; extra fields ignored; empty list and newest-first full list; baseline malformed/non-JSON/oversize input status; empty/repeated/space tag parsing and existing parser's truncation; and in-memory restart, ID reset and instance isolation. Preserve D-15's explicit status-only 500 test; do not require asserting stack body. Add a TRACE row per new requirement and update count. Cite src/server.js:5–26, DRIFT B01–B10/B17, A-3/A-4 as applicable.
+
+**M3 — SPEC:174–178, 189–194; D-2: comparison and duplicates are under-specified.** D-2 chooses SHA-256 of each value and `crypto.timingSafeEqual`, and says a request carrying the header twice does not match. Only sample `k` is tested. Node's joined `k, k` can equal a configured key containing comma-space (RESEARCH O-B5); merely joining is insufficient. **Fix:** add a requirement and inspectable criterion for D-2's chosen algorithm after explicit unset/empty/missing checks, plus a raw duplicate-header case with configured key `k, k` and two `k` header lines, requiring 401 and no deletion. Explicitly reject duplicated field lines instead of relying on joined-string mismatch. Cite D-2 and update TRACE. Avoid claiming the entire surrounding operation is constant-time merely because fixed-length digests are compared.
+
+**M4 — SPEC:121–145, 210–235; D-3: no requirement proves open share management.** D-3 chooses “Anyone who can reach the server may create and revoke a share link”; under A-5 option 1 no key is required. §2 states it, but R-10/R-14 omit header conditions, so they can pass while requiring the key. **Fix:** add Given a reachable API (including with `WORKSPACE_KEY` unset) and an existing note, when POST share and later DELETE share are sent with no workspace key, then 201 and 204 respectively, with live GET then 404 after revocation. Trace to D-3 and A-5; make the condition explicitly subject to the unreviewed A-5 choice.
+
+**M5 — SPEC:213–255; D-5, D-6, D-14, A-4: lifetime and all-error promises outrun their criteria.** R-15.2 covers one reissue, R-21.1 a fresh instance with no reused note, and R-20 only malformed encoding. D-5 says “A revoked token never works again”; A-4 says “a token can never reach a different note” after restart/ID reuse; D-14 chooses “Any error raised on them answers 404 … with no stack.” A fresh random sample cannot prove never-reuse, especially after restart when memory is erased. **Fix:** add criteria covering an injected/controlled random collision on a revoked token, duplicate issuance across simultaneous requests, and restart followed by creation/sharing of a new note reusing the old ID; ensure the old token never exposes it. Add an injected error after routing for each of the three new routes: 404 exact body/no stack, D-13 headers on `/share/` only, and prove old `/notes` errors retain baseline. Record that deterministic never-reuse across process restarts is not guaranteed by process-only state plus a random generator; seek a decision that reconciles the absolute wording with A-4 before treating the criteria as implementable. Do not invent a persistence design.
+
+**M6 — SPEC:121–128 and 198–206: flow statements overgeneralize failures.** `tags` not array is claimed always to produce 500, but src/server.js:14 uses `tags.map`, and the audit observed only particular non-array values, not every possible request; `?tags[x]=1` returns `[]` in RESEARCH O-B9, not every query object a 500. “A body over 100kb” is imprecise about bytes, JSON and parser conditions (RESEARCH O-B10). **Fix:** state observed examples precisely: string/null tags trigger 500 in the tested baseline; `?tags[toString]=x` triggers 500 while `?tags[x]=1` was observed returning an empty list; oversized JSON over the default 102,400-byte parser boundary gets 413 in the cited experiment. Do not promise all possible malformed inputs share a result.
+
+### SHOULD FIX
+
+**S1 — SPEC:175–206, 240–255, 277–304: criterion completeness and observability.** R-3.2–3.4 refer to “note 1” without stating it exists; R-5.2/R-7.1/R-9.2/R-9.4/R-18.2–3 and several Later criteria lack a full Given/When/Then or defined input. R-31.1's “a stated status” is not an observable expected value. **Fix:** make each self-contained, explicitly define server, note/link state, request and exact observable status/body; for Later where choices are intentionally deferred, mark criteria illustrative and decision-dependent, rather than present undefined values as executable acceptance tests. Add representative AND cases for neither/extra tags, order, whitespace, duplicates and positive `a,` match, plus preserved numeric deletion parsing.
+
+**S2 — SPEC:245, R-19 title: “tells caches, browsers and crawlers to keep nothing” overstates D-13.** noindex is indexing advice, no-referrer affects referrer transmission, and no-store is not a guarantee against copies (RESEARCH O-B11; D-13). **Fix:** rename “Share responses carry no-store, no-referrer and noindex directives”; retain exact header assertions and explicit copy/preview limitation.
+
+**S3 — SPEC:248–251, 256–257: titles promise more than examples prove.** R-20 says “never show an error page” and R-22 says “only its three routes” but examples cover specific paths, not all errors/methods. D-14 covers all errors on the three new routes, and D-7 limits routes added by this feature. **Fix:** state universal behaviour precisely in requirements and add fault-injection and route/method checks; do not imply old routes are removed. M5 supplies the error cases.
+
+**S4 — SPEC:159, 185–194, 202–206, 226–271: chosen decisions labelled Should may be dropped.** The draft defines Must as required and Should as an edge; D-1/D-2/D-5–D-9/D-12–D-15 explicitly choose these edges. A build that implements only Must violates the chosen entries (for example returning a new link on every POST or omitting the 401 challenge). **Fix:** either mark chosen current-cycle behaviours Must, leaving Should only for genuinely optional behaviours, or define Should as mandatory within this cycle and distinguish it from Later. Apply consistently in TRACE and counts. This is a prioritization consistency finding, not a claim the user approved unreviewed entries.
+
+**S5 — SPEC:25–35, 335–337: role distinction implies identity.** “The difference is only whether they hold the key” excludes readers and suggests operator identity grants delete, while key possession is what the server checks. **Fix:** state that roles can overlap and any caller holding the matching key can delete; network boundary is an assumption external to app and A-5 remains user review.
+
+### NOTE
+
+**N1 — Updated decisions supersede my earlier predictions.** The exact warning, stream and timing are now chosen in D-1; share `:id` Number parsing is chosen in D-8; D-14 extends error handling to all three new routes; D-15 requires status-only tests for two frozen 500s. The draft correctly incorporates these; do not fault it for choosing them.
+
+**N2 — TRACE coverage.** Mechanically counted R-1 through R-35 and one corresponding row each; source entries generally match, but adding the missing requirements requires new rows and updated counts. No claim that a trace citation by itself proves every criterion complete.
+
+**N3 — Temporary assumptions.** The draft correctly marks A-2, A-3 and A-5 unreviewed. This check does not bless them or establish that the external boundary exists.
+
+## Checked and not checked
+
+**Ran:** records HEAD verification and read-only file inspection. **Reasoned:** all PASS/FAIL assessments and proposed fixes above against the identified sources and entries. **Not run:** product, tests, experiments, external research, changes to the draft or another checker's key. Did not independently verify earlier audit or research execution claims; those are attributed to their records. No product, records-worktree, or protected file was changed.
