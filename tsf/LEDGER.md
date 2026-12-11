@@ -67,5 +67,5 @@ Agents created: **0** against a plan of 0. One question asked (A-1) and answered
 | 2026-12-11 | 3 | S9 | Re-read panel: Fresh reader | codex / gpt-6.1-terra, high | 0dd09457-7289-4aea-8a57-53fb133e1f45 | archived after its report | 1–2 turns |
 | 2026-12-11 | 3 | S9 | Re-read panel: Skeptic | claude / opus, high | 958dfb42-8af5-4c26-87b5-4b99dd3b8a48 | archived after its report | 1–2 turns |
 | 2026-12-11 | 3 | S9 | Re-read panel: Builder | codex / gpt-6.1-terra, high | 6d786bf1-b298-43ef-bf8e-02945fb74fb0 | archived after its report | 1–2 turns |
-| 2026-12-11 | 3 | S9 | Blessing (r1) | codex / gpt-6.1-terra, high | adcfdc39-e743-40b6-9557-3502745f8083 | | |
-| 2026-12-11 | 3 | S10 | Consultant (entries) | codex / gpt-6.1-terra, high | d0acbbc4-3f73-4fc1-a288-26c1449da197 | | |
+| 2026-12-11 | 3 | S9 | Blessing (r1) | codex / gpt-6.1-terra, high | adcfdc39-e743-40b6-9557-3502745f8083 | archived after its report | 2 turns |
+| 2026-12-11 | 3 | S10 | Consultant (entries) | codex / gpt-6.1-terra, high | d0acbbc4-3f73-4fc1-a288-26c1449da197 | archived after its report | 1 turn |
