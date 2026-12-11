@@ -44,10 +44,10 @@ There are three kinds of caller (A-2, option 1, the user's call, not yet reviewe
 | # | What | Reason |
 |---|---|---|
 | IN-1 | `DELETE /notes/:id` checks `X-Workspace-Key` against `WORKSPACE_KEY`: 401 and nothing deleted on a missing or wrong key (R-1, R-3, R-4) | `docs/product.md:8`; the user's choice, A1:12 |
-| IN-2 | The edges of that check: unset or empty key and the startup line (D-1); repeated header, comparison, key checked before lookup, the 401 body (D-2); the `WWW-Authenticate` challenge (D-12). R-5 to R-14. | The input leaves them open; the user delegated them to the specification (A1:12) |
+| IN-2 | The edges of that check: unset or empty key and the startup line (D-1); a key that cannot be matched, treated as unset (D-16); repeated header, comparison, key checked before lookup, the 401 body (D-2); the `WWW-Authenticate` challenge (D-12); no lockout or rate limit (D-17). R-5 to R-14, R-68, R-69. | The input leaves them open; the user delegated them to the specification (A1:12) |
 | IN-3 | `GET /notes?tags=a,b` returns only notes carrying every listed tag; the list of tags is read as today (D-9). R-15 to R-20. | `docs/product.md:12`; A1:12 |
 | IN-4 | `POST /notes/:id/share`, `GET /share/:token` and `DELETE /notes/:id/share` (R-21, R-24, R-26) | `docs/product.md:15–17`; A1:12 ("build F3") |
-| IN-5 | Their edges, R-22 to R-39: who may call them (D-3), a path as the url (D-4), one live link per note and what "never again" means (D-5), the token (D-6), the response (D-7), status codes and reading `:id` (D-8), the headers (D-13), errors on the three new routes (D-14), lifetime in memory (A-4) | The input leaves them open; A1:12 |
+| IN-5 | Their edges, R-22 to R-39: who may call them (D-3), a path as the url (D-4), one live link per note, and that revoked tokens are not remembered (D-5), the token (D-6), the response (D-7), status codes and reading `:id` (D-8), the headers (D-13), errors on the three new routes (D-14), lifetime in memory (A-4) | The input leaves them open; A1:12 |
 | IN-6 | The existing test `delete removes a note` changes to send the key; new tests cover a missing and a wrong key (R-2) | D-10 (ruling under rule 14) |
 | IN-7 | `docs/product.md` and `README.md` are updated after the gate, as D-11 words it (R-54, R-55) | D-11; `README.md:3` (docs are the source of truth); DRIFT M08 |
 | IN-8 | Today's behaviour outside the three changes, kept and made testable: creating and listing notes, input validation, tag storage, ids and restart, deleting by `Number()` id, and the observed frozen failures. R-12, R-13 and R-40 to R-53. | "Nothing else changes: the other behaviours stay as the code has them for now" (A1:12); A-3 option 1; D-15 |
@@ -95,7 +95,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
 
 1. **Start the server.** Run `npm start` (`README.md:8`), with `PORT` and `WORKSPACE_KEY` set in the environment.
    - Sees `notely on :<port>` on standard output, as today (`src/server.js:41`).
-   - *Fails:* `WORKSPACE_KEY` is unset or empty. The server still starts and writes `notely: WORKSPACE_KEY is not set; deleting notes is disabled` to standard error. Every delete then answers 401 (D-1; R-7 to R-10).
+   - *Fails:* `WORKSPACE_KEY` is unset or empty, or has leading or trailing whitespace, or contains a character outside printable ASCII (a key that does not match for any normal client, D-16). The server still starts and writes `notely: WORKSPACE_KEY is not set or is not usable (no leading or trailing spaces, printable ASCII only); deleting notes is disabled` to standard error. Every delete then answers 401 (D-1, D-16; R-7 to R-10, R-68, R-69).
 2. **Set the boundary.** Make the API reachable only by the workspace's own people, and expose to the public only `GET /share/<token>` (A-5; section 16).
    - The factory does not build this (OUT-4).
    - *Fails:* if the boundary is missing, anyone holding a link can call `GET /notes` and read every note. The token then protects nothing (A-5, "Why it matters").
@@ -113,6 +113,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
    - *Consequence:* a restart empties the store. Every note and every share link is lost (`README.md:11`; A-4; R-32, R-47). This is today's behaviour, and it is stated so the operator is not surprised.
 5. **Lose access** (the key is forgotten or leaked). The same as step 4: set a new key and restart.
    - A leaked key lets its holder delete any note until the restart.
+   - There is no lockout, no rate limit and no log of failed attempts. How strong the key is, is the operator's choice, with the advice in section 16 (D-17).
    - There is no other way back in: there is no account to recover (5.1).
 6. **Revoke a link on someone's behalf.** As a workspace caller, 5.3 step 6. No key is needed (D-3).
 
@@ -154,7 +155,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
 6. **Revoke a link.** `DELETE /notes/:id/share`, with no key (D-3; R-22).
    - Sees `204`. From then on, the old link answers `404`; other notes' links keep working (`docs/product.md:17`; D-8; R-26, R-29).
    - *Fails:* no such note, or no live link, gives `404 {"error": "not found"}` (D-8; R-33). A path that cannot be decoded, or an error inside the route, gives `404 {"error": "not found"}`, no stack (D-14; R-37, R-38).
-7. **Share again after revoking.** As step 4. Sees `201` and a new url; the old one stays dead (D-5; R-28).
+7. **Share again after revoking.** As step 4. Sees `201` and a new url. The old url answers `404`: its token was removed and is not remembered, and it could work again only if the same 256-bit value were drawn again, a negligible chance, not zero (D-5; R-28).
 8. **Try to delete without the key.** `DELETE /notes/:id` gives `401`, and the note stays (R-3).
 9. **Lose access.** A workspace caller holds nothing to lose. It loses access only if the operator's boundary shuts it out (A-5).
 
@@ -168,7 +169,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
      - The path cannot be decoded (for example `%E0%A4%A`), or an error is raised inside the route: `404 {"error": "not found"}`, no stack, with the same headers (D-14; R-37, R-38).
      - The token's letters are changed in case: `404`. A path written `/SHARE/<token>` still works (D-6; R-35).
 2. **Lose access.** The link stops working when it is revoked (5.3 step 6), when its note is deleted (5.2 step 3), or when the server restarts (5.2 step 4). The reader sees `404` and cannot tell which. That is intended: one answer for every link that does not work (D-14).
-   - Within one server process, a revoked token never works again. Across a restart, "never again" rests on 256 random bits: negligible, not zero (D-5).
+   - The server keeps live tokens only; a revoked token is removed and not remembered. It could work again only if the same 256-bit value were drawn again, in the same process or after a restart: negligible, not zero (D-5).
 3. **Try any other route.** Under A-5, the boundary stops it before the server. The share feature itself adds no route beyond the three in `docs/product.md:15–17`, and removes none (D-7; R-39).
 
 ## 6. Requirements
@@ -214,7 +215,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
 
 **R-6 (Must): The key is compared exactly, through SHA-256 digests and `crypto.timingSafeEqual`.** D-2.
 - **R-6.1** Given the delete handler's code, when it is reviewed, then it does the following, in this order:
-  1. it answers 401 if `WORKSPACE_KEY` is unset or empty (D-1);
+  1. it answers 401 if `WORKSPACE_KEY` is unset or empty (D-1), or has leading or trailing whitespace or a character outside printable ASCII (D-16);
   2. it answers 401 if the raw headers carry `X-Workspace-Key` more than once (R-5);
   3. it answers 401 if the header is missing;
   4. otherwise it computes SHA-256 of the header value and of `WORKSPACE_KEY`, and compares the two digests with `crypto.timingSafeEqual`, answering 401 when they differ.
@@ -227,12 +228,24 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
 **R-8 (Must): With `WORKSPACE_KEY` empty, every delete is refused.** D-1.
 - **R-8.1** Given a server started with `WORKSPACE_KEY=""`, holding note 1, when `DELETE /notes/1` is sent with an `X-Workspace-Key` header whose value is empty, then the status is `401`, and note 1 is still listed.
 
+**R-68 (Must): A key with leading or trailing whitespace is treated as unset.** D-16; D-1. (Added in fix round 2; the new ids are appended, so that no other id moves.)
+- **R-68.1** Given `node src/server.js` started with `WORKSPACE_KEY=" k"` and `PORT=p`, holding note 1 `{"text": "one"}`, then:
+  - standard error holds the line `notely: WORKSPACE_KEY is not set or is not usable (no leading or trailing spaces, printable ASCII only); deleting notes is disabled`;
+  - `DELETE /notes/1` sent with `X-Workspace-Key: k`, with `X-Workspace-Key:  k`, and with no header, each answers `401`;
+  - `GET /notes` still returns note 1.
+
+**R-69 (Must): A key with a character outside printable ASCII is treated as unset.** D-16 (it does not match for any normal client); D-1. (Added in fix round 2.)
+- **R-69.1** Given `node src/server.js` started with `WORKSPACE_KEY="café"` and `PORT=p`, holding note 1 `{"text": "one"}`, then:
+  - standard error holds the line `notely: WORKSPACE_KEY is not set or is not usable (no leading or trailing spaces, printable ASCII only); deleting notes is disabled`;
+  - `DELETE /notes/1` sent with `X-Workspace-Key: café` (as UTF-8 bytes), with `X-Workspace-Key: cafe`, and with no header, each answers `401`;
+  - `GET /notes` still returns note 1.
+
 **R-9 (Must): Without a key, the server still starts and serves notes.** D-1.
 - **R-9.1** Given `node src/server.js` started with `WORKSPACE_KEY` unset and `PORT` set, when `POST /notes` is sent with `{"text": "one"}` and then `GET /notes`, then the answers are `201` and `200` with `[{"id": 1, "text": "one", "tags": []}]`.
 
 **R-10 (Should): A server started without a key says so on standard error.** D-1.
 - **R-10.1** Given `node src/server.js` started with `WORKSPACE_KEY` unset or empty and `PORT=p`, when it has started, then:
-  - standard error holds exactly one line, `notely: WORKSPACE_KEY is not set; deleting notes is disabled`;
+  - standard error holds exactly one line, `notely: WORKSPACE_KEY is not set or is not usable (no leading or trailing spaces, printable ASCII only); deleting notes is disabled`;
   - standard output holds `notely on :p`, as today (`console.log`, `src/server.js:41`).
 - **R-10.2** Given `node src/server.js` started with `WORKSPACE_KEY=k` and `PORT=p`, when it has started, then standard error holds no such line, and standard output holds `notely on :p`.
 
@@ -250,7 +263,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
   - the status is `401`;
   - the body is exactly `{"error": "unauthorized"}`;
   - the response has the header `WWW-Authenticate: Workspace-Key realm="notely"`.
-- **R-14.2** Given a server started with `WORKSPACE_KEY` unset, holding note 1, when `DELETE /notes/1` is sent with `X-Workspace-Key: k`, then the same status, body and header as R-14.1.
+- **R-14.2** Given a server started with `WORKSPACE_KEY` unset, holding note 1, when `DELETE /notes/1` is sent with `X-Workspace-Key: k`, then the status is `401`, the body is exactly `{"error": "unauthorized"}`, and the response has the header `WWW-Authenticate: Workspace-Key realm="notely"`.
 
 ### 6.2 The tag filter matches every listed tag
 
@@ -261,26 +274,26 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
   - note 3 `{"text": "three", "tags": ["b"]}`;
   - note 4 `{"text": "four", "tags": ["a", "b", "c"]}`;
 
-  when `GET /notes?tags=a,b`, then `200` with the notes `[4, 2]` (a note with extra tags still matches).
-- **R-15.2** Given the same server, when `GET /notes?tags=a`, then `200` with the notes `[4, 2, 1]`.
-- **R-15.3** Given the same server, when `GET /notes?tags=a,z`, then `200` with `[]`.
+  when `GET /notes?tags=a,b`, then `200` with the notes whose ids are `[4, 2]`, in that order (a note with extra tags still matches).
+- **R-15.2** Given a server holding note 1 `{"text": "one", "tags": ["a"]}`, note 2 `{"text": "two", "tags": ["a", "b"]}`, note 3 `{"text": "three", "tags": ["b"]}` and note 4 `{"text": "four", "tags": ["a", "b", "c"]}`, created in that order, when `GET /notes?tags=a`, then `200` with the notes whose ids are `[4, 2, 1]`, in that order.
+- **R-15.3** Given a server holding note 1 `{"text": "one", "tags": ["a"]}`, note 2 `{"text": "two", "tags": ["a", "b"]}`, note 3 `{"text": "three", "tags": ["b"]}` and note 4 `{"text": "four", "tags": ["a", "b", "c"]}`, created in that order, when `GET /notes?tags=a,z`, then `200` with `[]`.
 
 **R-16 (Should): An absent or empty `tags` means no filter.** D-9 (today's reading).
-- **R-16.1** Given a server holding note 1 `{"text": "p", "tags": ["a"]}` and then note 2 `{"text": "q", "tags": ["b"]}`, when `GET /notes?tags=`, then `200` with the notes `[2, 1]`.
-- **R-16.2** Given the same server, when `GET /notes`, then `200` with the notes `[2, 1]`.
+- **R-16.1** Given a server holding note 1 `{"text": "p", "tags": ["a"]}` and then note 2 `{"text": "q", "tags": ["b"]}`, when `GET /notes?tags=`, then `200` with the notes whose ids are `[2, 1]`, in that order.
+- **R-16.2** Given a server holding note 1 `{"text": "p", "tags": ["a"]}` and then note 2 `{"text": "q", "tags": ["b"]}`, when `GET /notes` is sent with no `tags`, then `200` with the notes whose ids are `[2, 1]`, in that order.
 
 **R-17 (Should): Tags in the query are lowercased.** D-9; `src/server.js:22`.
-- **R-17.1** Given the server of R-15.1, when `GET /notes?tags=A,B`, then `200` with the notes `[4, 2]`.
+- **R-17.1** Given a server holding note 1 `{"text": "one", "tags": ["a"]}`, note 2 `{"text": "two", "tags": ["a", "b"]}`, note 3 `{"text": "three", "tags": ["b"]}` and note 4 `{"text": "four", "tags": ["a", "b", "c"]}`, created in that order, when `GET /notes?tags=A,B`, then `200` with the notes whose ids are `[4, 2]`, in that order.
 
 **R-18 (Should): Spaces in the query are kept, not trimmed.** D-9.
-- **R-18.1** Given a server holding note 1 `{"text": "p", "tags": ["a", "b"]}` and then note 2 `{"text": "q", "tags": ["a", " b"]}`, when `GET /notes?tags=a,%20b`, then `200` with the notes `[2]` only.
+- **R-18.1** Given a server holding note 1 `{"text": "p", "tags": ["a", "b"]}` and then note 2 `{"text": "q", "tags": ["a", " b"]}`, when `GET /notes?tags=a,%20b`, then `200` with only the note whose id is `2`.
 
 **R-19 (Should): An empty piece in the query asks for the empty tag.** D-9.
-- **R-19.1** Given a server holding note 1 `{"text": "p", "tags": ["a"]}` and then note 2 `{"text": "q", "tags": ["a", ""]}`, when `GET /notes?tags=a,`, then `200` with the notes `[2]` only.
+- **R-19.1** Given a server holding note 1 `{"text": "p", "tags": ["a"]}` and then note 2 `{"text": "q", "tags": ["a", ""]}`, when `GET /notes?tags=a,`, then `200` with only the note whose id is `2`.
 
 **R-20 (Should): Repeated tags, in the list or as repeated parameters, read as today.** D-9; RESEARCH O-B9.
-- **R-20.1** Given a server holding note 1 `{"text": "p", "tags": ["a"]}` and then note 2 `{"text": "q", "tags": ["a", "b"]}`, when `GET /notes?tags=a&tags=b`, then `200` with the notes `[2]`.
-- **R-20.2** Given the same server, when `GET /notes?tags=a,a`, then `200` with the notes `[2, 1]`.
+- **R-20.1** Given a server holding note 1 `{"text": "p", "tags": ["a"]}` and then note 2 `{"text": "q", "tags": ["a", "b"]}`, when `GET /notes?tags=a&tags=b`, then `200` with only the note whose id is `2`.
+- **R-20.2** Given a server holding note 1 `{"text": "p", "tags": ["a"]}` and then note 2 `{"text": "q", "tags": ["a", "b"]}`, when `GET /notes?tags=a,a`, then `200` with the notes whose ids are `[2, 1]`, in that order.
 
 **Today's parser limit, recorded, not promised.** With more than 1000 `tags` parameters, the query parser keeps the first 1000 and drops the rest. This was observed with 1001 repeated parameters (RESEARCH O-B9, run on Express 4.22.3). It is today's behaviour, kept by the freeze (A-3). Under AND, a dropped tag widens the result. It is not promised for every input, and it is LATER-6 (R-64).
 
@@ -311,7 +324,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
 **R-27 (Should): While a note has a live link, sharing it again returns the same link.** D-5.
 - **R-27.1** Given a server holding note 1 with a live link `u`, when `POST /notes/1/share` is sent, then `200` with body `{"url": u}`.
 
-**R-28 (Should): Sharing again after revoking gives a new link, and the old one stays dead.** D-5.
+**R-28 (Should): Sharing again after revoking gives a new link; the old one answers 404.** D-5: the revoked token is removed and not remembered; it could work again only if the same 256-bit value were drawn again, a negligible chance, not zero.
 - **R-28.1** Given a server holding note 1 whose link `u` has been revoked, when `POST /notes/1/share` is sent, then `201` with a url different from `u`, and `GET u` still answers `404`.
 
 **R-29 (Should): Revoking one note's link leaves other notes' links working.** D-5, D-8.
@@ -320,7 +333,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
 **R-30 (Should): Deleting a note ends its own link only.** D-8; A-4.
 - **R-30.1** Given a server started with `WORKSPACE_KEY=k`, holding note 1 with live link `u1` and note 2 with live link `u2`, when `DELETE /notes/1` is sent with `X-Workspace-Key: k`, then `GET u1` answers `404`, and `GET u2` answers `200` with note 2.
 
-**R-31 (Should): A new token never equals a live token.** D-5 as narrowed 2026-12-11: "the server never issues a token that is live, and a new token that happened to equal a live one would be drawn again."
+**R-31 (Should): A new token never equals a currently live token.** D-5: "The server never issues a token that is currently live: a new token that happened to equal a live one is drawn again." The redraw applies to live tokens only; revoked tokens are not remembered.
 - **R-31.1** Given a server holding note 1 with live token `T`, and a test that makes the random source return `T`'s bytes once and then other bytes, when `POST /notes/2/share` is sent for an existing note 2, then the new url is not `/share/T`, and `GET /share/T` still answers `200` with note 1.
 - **R-31.2** If the random source cannot be injected: given the token code, when it is reviewed, then a newly drawn token that is already live is discarded and drawn again before it is stored.
 
@@ -328,7 +341,7 @@ This product has no screens: it is an HTTP JSON API (`docs/product.md:6–17`). 
 - **R-32.1** Given instance A holding note 1 with live link `u`, and a fresh instance B (a restart), when `GET u` is sent to B, then `404 {"error": "not found"}`.
 - **R-32.2** Given instance A holding note 1 with live link `u`, and a fresh instance B on which a new note is created (it receives id 1 again, DRIFT B09) and shared, when `GET u` is sent to B, then `404`, and B's new link shows only B's note.
 
-Within one process, a revoked token never works again. After a restart the server remembers nothing, so "never again" rests on 256 random bits: negligible, not zero (D-5).
+The store holds live tokens only: a revoked token is removed and not remembered. It could work again only if the same 256-bit value were drawn again, in the same process or after a restart; that chance is negligible, not zero (D-5).
 
 **R-33 (Should): The share routes answer 404 for a missing note or a missing link.** D-8.
 - **R-33.1** Given a server holding no note with id 999, when `POST /notes/999/share` is sent, then `404 {"error": "not found"}`.
@@ -347,7 +360,9 @@ Within one process, a revoked token never works again. After a restart the serve
 
 **R-36 (Should): Share responses carry no-store, no-referrer and noindex directives.** D-13.
 - **R-36.1** Given a server holding note 1 with live link `u`, when `GET u` is sent, then the response carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`.
-- **R-36.2** Given a server holding no links, when `GET /share/` is sent followed by 43 base64url characters, then the `404` response carries the same three headers.
+- **R-36.2** Given a server holding no links, when `GET /share/` is sent followed by 43 base64url characters, then the response is `404` and carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`.
+- **R-36.3** Given a server holding note 1 with live token `T`, when `HEAD /share/T` is sent, then `200` with an empty body, carrying `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` (D-13: set before routing).
+- **R-36.4** Given a server holding note 1 with live token `T`, when `OPTIONS /share/T` is sent, then `200` with `Allow: GET,HEAD`, carrying `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` (D-13: set before routing).
 
 These are directives, not guarantees. Copies already made cannot be recalled (D-13).
 
@@ -355,14 +370,14 @@ These are directives, not guarantees. Copies already made cannot be recalled (D-
 - **R-37.1** Given any server, when `GET /share/%E0%A4%A` is sent, then:
   - the status is `404`;
   - the body is exactly `{"error": "not found"}`, with no stack line and no file path;
-  - the R-36 headers are present.
+  - the response carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`.
 - **R-37.2** Given any server, when `POST /notes/%E0%A4%A/share` is sent, then the status is `404`, and the body is exactly `{"error": "not found"}`, with no stack line and no file path.
 - **R-37.3** Given any server, when `DELETE /notes/%E0%A4%A/share` is sent, then the status is `404`, and the body is exactly `{"error": "not found"}`, with no stack line and no file path.
 
 **R-38 (Should): An error inside any of the three new handlers answers 404 without a stack; the old routes keep their error behaviour.** D-14.
-- **R-38.1** Given a server holding note 1 with a live link `u`, and a test that makes the share lookup throw, when `GET u` is sent, then `404`, the body is exactly `{"error": "not found"}` with no stack, and the R-36 headers are present.
-- **R-38.2** Given a server holding note 1, and a test that makes link creation throw, when `POST /notes/1/share` is sent, then `404`, and the body is exactly `{"error": "not found"}` with no stack. The R-36 headers are not required.
-- **R-38.3** Given a server holding note 1 with a live link, and a test that makes revocation throw, when `DELETE /notes/1/share` is sent, then `404`, and the body is exactly `{"error": "not found"}` with no stack.
+- **R-38.1** Given a server holding note 1 with a live link `u`, and a test that makes the share lookup throw, when `GET u` is sent, then `404`, the body is exactly `{"error": "not found"}` with no stack, and the response carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`.
+- **R-38.2** Given a server holding note 1, and a test that makes link creation throw, when `POST /notes/1/share` is sent, then `404`, and the body is exactly `{"error": "not found"}` with no stack. The D-13 headers are not required on this route (D-14).
+- **R-38.3** Given a server holding note 1 with a live link, and a test that makes revocation throw, when `DELETE /notes/1/share` is sent, then `404`, and the body is exactly `{"error": "not found"}` with no stack. The D-13 headers are not required on this route (D-14).
 - **R-38.4** Given a server holding nothing, when `POST /notes` is sent with `{"text": "x", "tags": "y"}`, then the status is still `500`, as today (R-48). The new error handling does not reach the old routes.
 
 **R-39 (Should): The share feature adds only its three routes, and removes none.** `docs/product.md:16` ("no other routes exposed"); D-7.
@@ -370,8 +385,8 @@ These are directives, not guarantees. Copies already made cannot be recalled (D-
   - `POST /notes`, `GET /notes` and `DELETE /notes/:id`, as today;
   - `POST /notes/:id/share`, `GET /share/:token` and `DELETE /notes/:id/share`;
   - nothing else.
-- **R-39.2** Given a server holding note 1 with live token `T`, when `PUT /share/T` is sent, then `404`, as the router answers an unknown route today.
-- **R-39.3** Given the same server, when `GET /share/` (no token) or `GET /share/T/x` is sent, then `404`.
+- **R-39.2** Given a server holding note 1 with live token `T`, when `PUT /share/T` is sent, then `404`, as the router answers an unknown route today, carrying `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` (D-13: set before routing for any method under `/share/`).
+- **R-39.3** Given a server holding note 1 with live token `T`, when `GET /share/` (no token) or `GET /share/T/x` is sent, then `404`.
 
 ### 6.4 What stays as it is (the freeze, A-3)
 
@@ -386,9 +401,9 @@ These are directives, not guarantees. Copies already made cannot be recalled (D-
 
 **R-43 (Must): Missing, blank or non-string `text` answers 400, before `tags` is read.** `src/server.js:11–12`; DRIFT B02.
 - **R-43.1** Given a server holding nothing, when `POST /notes` is sent with `{}`, then `400` with body `{"error": "text required"}`.
-- **R-43.2** Given the same, when the body is `{"text": "   "}`, then `400 {"error": "text required"}`.
-- **R-43.3** Given the same, when the body is `{"text": 5}`, then `400 {"error": "text required"}`.
-- **R-43.4** Given the same, when the body is `{"text": " ", "tags": "x"}`, then `400 {"error": "text required"}`, not `500`.
+- **R-43.2** Given a server holding nothing, when `POST /notes` is sent with the body `{"text": "   "}`, then `400 {"error": "text required"}`.
+- **R-43.3** Given a server holding nothing, when `POST /notes` is sent with the body `{"text": 5}`, then `400 {"error": "text required"}`.
+- **R-43.4** Given a server holding nothing, when `POST /notes` is sent with the body `{"text": " ", "tags": "x"}`, then `400 {"error": "text required"}`, not `500`.
 
 **R-44 (Should): Tag elements are stringified and lowercased, with duplicates and empty tags kept.** `src/server.js:14`; DRIFT B06.
 - **R-44.1** Given a server holding nothing, when `POST /notes` is sent with `{"text": "x", "tags": [1, true, "A", "a", ""]}`, then `201` with `"tags": ["1", "true", "a", "a", ""]`.
@@ -402,16 +417,16 @@ These are directives, not guarantees. Copies already made cannot be recalled (D-
 
 **R-47 (Should): A fresh server starts empty, with ids from 1.** `README.md:11`; DRIFT B09; A-4.
 - **R-47.1** Given a fresh server (a restart), when `GET /notes` is sent, then `200 []`.
-- **R-47.2** When a first `POST /notes` is then sent with `{"text": "x"}`, then the new note's id is `1`.
+- **R-47.2** Given a fresh server (a restart) holding nothing, when `POST /notes` is sent with `{"text": "x"}`, then `201` and the new note's id is `1`.
 
 **R-48 (Should): A `tags` given as a string or `null`, with valid `text`, still answers 500.** DRIFT B05; A-3; D-15.
-- **R-48.1** Given a server holding nothing, when `POST /notes` is sent with `{"text": "x", "tags": "y"}`, then the status is `500`.
-- **R-48.2** When it is sent with `{"text": "x", "tags": null}`, then the status is `500`.
+- **R-48.1** Given a server holding nothing, when `POST /notes` is sent with `{"text": "x", "tags": "y"}`, then the status is `500`. Only the status is asserted (D-15).
+- **R-48.2** Given a server holding nothing, when `POST /notes` is sent with `{"text": "x", "tags": null}`, then the status is `500`. Only the status is asserted (D-15).
 
 Under D-15, the test asserts the status only, never the body. It is named and commented as a known weakness kept under A-3, to be replaced when A-3 option 2 is chosen.
 
 **R-49 (Should): `?tags[toString]=x` still answers 500.** RESEARCH O-B8, O-B9 (observed); A-3; D-15.
-- **R-49.1** Given a server holding note 1, when `GET /notes?tags[toString]=x` is sent, then the status is `500`. The test checks the status only, and is named and commented as R-48 is.
+- **R-49.1** Given a server holding note 1, when `GET /notes?tags[toString]=x` is sent, then the status is `500`. Only the status is asserted (D-15); the test is named and commented as a known weakness kept under A-3.
 
 **R-50 (Should): `?tags[x]=1` still answers `[]`.** RESEARCH O-B9 (observed); A-3.
 - **R-50.1** Given a server holding note 1 `{"text": "p", "tags": ["a"]}`, when `GET /notes?tags[x]=1` is sent, then `200 []`.
@@ -565,7 +580,7 @@ The operator is responsible for arranging the external access boundary and HTTPS
 | **Share link** | The path `/share/<token>` (D-4), returned as `{url}` (`docs/product.md:15`) |
 | **Token** | 43 base64url characters from 32 random bytes (D-6), matched exactly as issued |
 | **Live link** | A link not yet revoked, whose note still exists, issued since the last restart (D-5, D-8, A-4) |
-| **Revoke** | `DELETE /notes/:id/share`. Within one server process, the token never works again. Across a restart, "never again" rests on 256 random bits (`docs/product.md:17`; D-5) |
+| **Revoke** | `DELETE /notes/:id/share`. The token is removed and not remembered; it could work again only if the same 256-bit value were drawn again, a negligible chance, not zero (`docs/product.md:17`; D-5) |
 | **Boundary** | The operator's arrangement, outside the app, that exposes only `GET /share/<token>` to the public (A-5, not yet reviewed) |
 | **The freeze** | "Nothing else changes: the other behaviours stay as the code has them for now" (A1:12), read as A-3 option 1 |
 | **Must / Should / Later** | Must and Should are both built this cycle; Should is an edge an entry settled. Later is recorded, never built this cycle (section 6). |

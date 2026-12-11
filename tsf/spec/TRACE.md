@@ -12,8 +12,10 @@ One row per requirement in `tsf/spec/SPEC.md` section 6. The tickets, tests and 
 | R-6 | Exact comparison through SHA-256 digests and `crypto.timingSafeEqual` | Must | D-2 | R-6.1 | | | |
 | R-7 | `WORKSPACE_KEY` unset: every delete 401 | Must | D-1 | R-7.1 | | | |
 | R-8 | `WORKSPACE_KEY` empty: every delete 401 | Must | D-1 | R-8.1 | | | |
+| R-68 | Key with leading or trailing whitespace treated as unset (warning; delete 401) | Must | D-16; D-1 | R-68.1 | | | |
+| R-69 | Key with a non-printable-ASCII character treated as unset (warning; delete 401) | Must | D-16; D-1 | R-69.1 | | | |
 | R-9 | Without a key the server still starts and serves notes | Must | D-1 | R-9.1 | | | |
-| R-10 | Startup warning on stderr when no key; listen line on stdout | Should | D-1 | R-10.1, R-10.2 | | | |
+| R-10 | Startup warning on stderr when no key; listen line on stdout | Should | D-1 (line as reworded at records fd37180) | R-10.1, R-10.2 | | | |
 | R-11 | Key checked before the note is looked up | Must | D-2; docs/product.md:8 "a missing or wrong key returns 401" | R-11.1 | | | |
 | R-12 | Right key, missing note: 404, as today | Should | A1:12 "Nothing else changes"; src/server.js:31; A-3 | R-12.1 | | | |
 | R-13 | Delete reads its id with `Number()`, as today | Should | A1:12 "Nothing else changes"; src/server.js:30; DRIFT B11; A-3 | R-13.1 | | | |
@@ -31,18 +33,18 @@ One row per requirement in `tsf/spec/SPEC.md` section 6. The tickets, tests and 
 | R-25 | Unissued token: 404 | Must | D-7 | R-25.1 | | | |
 | R-26 | Revoking stops the link | Must | docs/product.md:17 "Revocation: `DELETE /notes/:id/share` invalidates the token"; D-8 | R-26.1 | | | |
 | R-27 | Share again while live: 200, same url | Should | D-5 | R-27.1 | | | |
-| R-28 | Share again after revoking: new url, old stays dead | Should | D-5 | R-28.1 | | | |
+| R-28 | Share again after revoking: new url; the old url answers 404 (revoked token not remembered) | Should | D-5 | R-28.1 | | | |
 | R-29 | Revoking one note's link leaves others live | Should | D-5; D-8 | R-29.1 | | | |
 | R-30 | Deleting a note ends its own link only | Should | D-8; A-4 | R-30.1 | | | |
-| R-31 | A new token never equals a live token | Should | D-5 (narrowed 2026-12-11) | R-31.1, R-31.2 | | | |
+| R-31 | A new token never equals a currently live token (redraw; live tokens only) | Should | D-5 | R-31.1, R-31.2 | | | |
 | R-32 | Links end with the process, also when ids are reused | Should | A-4; D-5; README.md:11 "No database: in-memory store, resets on restart." | R-32.1, R-32.2 | | | |
 | R-33 | Share routes: 404 for a missing note or link | Should | D-8 | R-33.1, R-33.2, R-33.3 | | | |
 | R-34 | Share routes read `:id` with `Number()` | Should | D-8; DRIFT B11 | R-34.1, R-34.2, R-34.3 | | | |
 | R-35 | Token matched exactly as issued | Should | D-6 | R-35.1, R-35.2, R-35.3 | | | |
-| R-36 | Share responses carry no-store, no-referrer and noindex directives | Should | D-13 | R-36.1, R-36.2 | | | |
+| R-36 | Share responses (any method, incl. HEAD and OPTIONS) carry no-store, no-referrer and noindex directives | Should | D-13 | R-36.1, R-36.2, R-36.3, R-36.4 | | | |
 | R-37 | Undecodable path on the three new routes: 404, no stack | Should | D-14 | R-37.1, R-37.2, R-37.3 | | | |
 | R-38 | Error inside the three new handlers: 404, no stack; old routes unchanged | Should | D-14 | R-38.1, R-38.2, R-38.3, R-38.4 | | | |
-| R-39 | The share feature adds only its three routes, removes none | Should | docs/product.md:16 "no other routes exposed"; D-7 | R-39.1, R-39.2, R-39.3 | | | |
+| R-39 | The share feature adds only its three routes, removes none | Should | docs/product.md:16 "no other routes exposed"; D-7; D-13 | R-39.1, R-39.2, R-39.3 | | | |
 | R-40 | Creating a note unchanged, no key | Must | docs/product.md:6 "`POST /notes` with `{"text": "..."}` creates a note; returns `{id, text, tags}`."; docs/product.md:11; A1:12 "Nothing else changes" | R-40.1 | | | |
 | R-41 | Omitted `tags` gives `[]` | Should | A1:12 "Nothing else changes"; src/server.js:10; A-3 | R-41.1 | | | |
 | R-42 | `text` kept exactly, surrounding spaces included | Should | A1:12 "Nothing else changes"; src/server.js:14; DRIFT B02; A-3 | R-42.1 | | | |
@@ -72,6 +74,6 @@ One row per requirement in `tsf/spec/SPEC.md` section 6. The tickets, tests and 
 | R-66 | Links expire | Later | D-6 (no expiry chosen) | R-66.1 (illustrative) | | | |
 | R-67 | Absolute `{url}` from a configured address | Later | D-4 (option B, not chosen) | R-67.1 (illustrative) | | | |
 
-**Locators.** A1:12 is `tsf/source/2026-12-10-run2-A1-answer.md:12`. D-n and A-n are entries in `tsf/DECISIONS.md` and `tsf/ASSUMPTIONS.md` (D-2 and D-5 as at records `4c5aa4e`).
+**Locators.** A1:12 is `tsf/source/2026-12-10-run2-A1-answer.md:12`. D-n and A-n are entries in `tsf/DECISIONS.md` and `tsf/ASSUMPTIONS.md` (as at records `fd37180`).
 
-**Count.** 67 requirements: Must 18, Should 37, Later 12.
+**Count.** 69 requirements: Must 20, Should 37, Later 12. R-68 and R-69 were added in fix round 2, with ids appended so that no other id moved.

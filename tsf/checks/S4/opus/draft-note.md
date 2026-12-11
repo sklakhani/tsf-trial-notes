@@ -145,3 +145,32 @@ R-13 (DELETE's `Number()`), R-29 and R-31 are new.
 - **Must / Should.** I kept the cut as before: the core of each change plus create and list. Text validation (R-43) is Must because the old R-23 carried it. Every Should is built (ruling item 7), so the cut affects ordering only.
 
 **Not done.** Sections outside 2, 4, 5, 6 and 17 were not touched. No entry was changed. No product code, no fetch, no `gh` or push.
+
+## Fix round 2 (2026-12-11, the last)
+
+**Base.** I started from the records copies of `SPEC.md` and `TRACE.md` at `f2430b4`. They hold my round 1 plus S5's §7–§9.
+
+**Read, all read-only:**
+- the ruling `tsf/checks/S4/supervisor-ruling-2.md` at `f2430b4`;
+- the supervisor's addendum (a)–(e) and the entries at `fd37180`: D-1 (warning reworded), D-5, D-13 (headers before routing), D-16 (wording), D-17 (new), A-4 (narrowed).
+
+**What changed.**
+- Only SPEC §4, §5, §6, §17 and `TRACE.md`. §2 needed nothing.
+- §1 is byte-identical to my previous commit, and §7–§16 are byte-identical to records `f2430b4` (both checked with `diff`).
+
+| Item | Applied |
+|---|---|
+| 1. D-5 as now worded | "Never works again" is removed from §5.4, §6.3 (after R-32) and §17 (Revoke). The replacement says: live tokens only; a revoked token is removed and not remembered; it could work again only if the same 256-bit value were drawn again, in the same process or after a restart, which is negligible, not zero. R-31 now says "currently live", quotes D-5's current wording, and says the redraw applies to live tokens only. IN-5 is reworded. |
+| 2. D-16 | §5.2 step 1 now names the unusable key, and the warning applies to it too. **New R-68** (key `" k"`) and **R-69** (key `"café"`), Must, one criterion each: the warning line on stderr, and `DELETE` with any header (including the matching-looking one, and no header) gives 401 with nothing deleted. R-6.1 step 1 includes D-16. IN-2 is updated. Two new TRACE rows. The ids are appended, so no other id moved. |
+| 3. Self-contained criteria | R-14.2, R-15.2, R-15.3, R-16.2, R-17.1, R-20.2, R-39.3, R-43.2–R-43.4, R-47.2 and R-48.2 now each state their own server, notes, links and request. The list results in R-15 to R-20 name ids, in order. R-36.2, R-37.1 and R-38.1 spell the three headers out, instead of "the R-36 headers". R-38.2 and R-38.3 say that no D-13 headers are required on the `/notes/:id/share` routes (D-14). R-48.1, R-48.2 and R-49.1 say "Only the status is asserted (D-15)". |
+| (a) D-1 line reworded | It is now quoted, at both places it was quoted before (§5.2 step 1 and R-10.1), and in R-68.1 and R-69.1: `notely: WORKSPACE_KEY is not set or is not usable (no leading or trailing spaces, printable ASCII only); deleting notes is disabled`. |
+| (b) D-13 before routing | **New R-36.3** (`HEAD /share/T` → 200, empty body, the three headers) and **R-36.4** (`OPTIONS /share/T` → 200, `Allow: GET,HEAD`, the three headers). R-39.2 (`PUT /share/T` → 404) now carries the headers too. TRACE R-36 and R-39 are updated. |
+| (c) D-16 wording | §5.2 step 1 and R-69's title now say "does not match for any normal client", not "never". |
+| (d) D-17 | A single statement in §5.2 step 5: no lockout, no rate limit, no log of failed attempts; the key's strength is the operator's choice, with the advice in section 16. Also in IN-2. No new requirement. |
+| (e) "stays dead" | R-28's title and §5.3 step 7 now use D-5's wording. TRACE R-28 is updated. |
+
+**Counts.** 69 requirements: Must 20, Should 37, Later 12. TRACE has 69 rows.
+
+**Assumed.** R-68.1 sends `X-Workspace-Key: k` and `X-Workspace-Key:  k` to show that even the trimmed form cannot delete. R-69.1 sends `café` as UTF-8, and `cafe`. Both follow D-16 directly; neither is a new rule.
+
+**Not done.** No section outside §4, §5, §6 and §17 was touched. No entry was changed. No product code; no `gh`, push or fetch.
