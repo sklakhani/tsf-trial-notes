@@ -714,7 +714,7 @@ All of it stays in the one app module, built by `makeApp()`, which the tests imp
 | The share router before `express.json()` | After it, like the old routes | A bad or oversized body would fail in the parser with a stack, before D-14's handler | run x9, x10; D-21 |
 | The header predicate is the prefix `/share/` with the slash, ignoring case | Mounting the middleware on `/share` | The mount also matches the bare `/share`, against R-36.5's "no other path" (x9) | R-36.5; D-13; run x9, x10 |
 | Fault injection through the injected link store or random source | Monkeypatching globals (`Map.prototype`, `crypto`) or a public fault switch | Globals leak between tests, and ESM imports cannot be patched in place. A public switch would add behaviour and a route surface (D-7, D-14). | D-20; reasoning |
-| The spawned server gets a chosen free port | A fixed port | Fixed ports collide between runs and agents | reasoning; RULES §5.2 |
+| The spawned server gets an assigned port below the ephemeral range, one startup test at a time | A port probed by binding port 0 and closing it | The probe can lose a race with another port-0 listener in the same namespace; each run's own namespace already keeps other runs off fixed ports | reasoning; RULES §5.2, §5.3; `/proc/sys/net/ipv4/ip_local_port_range` |
 
 ### 13.5 Tests: organisation and running
 
@@ -737,8 +737,7 @@ All of it stays in the one app module, built by `makeApp()`, which the tests imp
   - **An injected link store** whose lookup or unlink throws gives R-38.1 and R-38.3 (D-20).
   - **The startup criteria** (R-9, R-10, R-68, R-69) spawn `node src/server.js` with `node:child_process`, with a minimal explicit environment (`PATH`, `PORT`, and `WORKSPACE_KEY` as the criterion says), and capture standard output and standard error.
     - **Not port 0.** With `PORT=0` the listen line would read `notely on :0` (`src/server.js:40–41` prints the setting, not the bound port), and the test would not know where to send its requests.
-    - **A chosen free port.** The test picks one by binding port 0 and closing it. **That is best effort.** Another process in the same namespace, for example a test in another file listening on port 0, can take the port between the close and the child's listen.
-    - **Mitigation.** The startup tests run one at a time, and a failed bind, identified by `EADDRINUSE` in the child's output, is retried once with a new port. Any other early exit is a test failure, reported with the captured output. The race is not claimed impossible.
+    - **An assigned port** (RULES §5.2: "the agent's assigned port"). The startup tests use fixed ports below the operating system's ephemeral range, for example 4301–4309, one test at a time. Each `node --test` run has its own network namespace (RULES §5.3), so no other run can hold those ports. Listeners on port 0 draw from the ephemeral range, which is 32768–60999 on this machine (`/proc/sys/net/ipv4/ip_local_port_range`, read by the supervisor on 2026-12-11), so they cannot take them either. A failed bind (`EADDRINUSE`) or any other early exit is a test failure, reported with the captured output. (Ruled by the supervisor after Opus's S8 check, N-1, in place of the earlier probe-and-retry, which RULES §5.2 did not name.)
 - **Running.** Only the vetted forms (RULES §5.1, §5.3):
   - `npm ci --ignore-scripts --no-audit --no-fund --no-update-notifier`, outside the namespace;
   - then `node --test` from the worktree top, in the clean environment of RULES §5.2 (no `NODE_ENV`), inside `unshare -n` with loopback up.
