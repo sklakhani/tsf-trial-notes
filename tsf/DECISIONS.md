@@ -218,3 +218,17 @@ Affects: the preservation requirement for malformed tags (S4 draft R-25); SPEC 6
 Whose call: supervisor
 Reviewed: not yet
 Applied: not yet
+
+## D-16   2026-12-11T01:55Z   run 3, S5 (from Opus's S5 key, U-1)
+About: A `WORKSPACE_KEY` that can never be matched. Node trims spaces around a header value before the app sees it (tsf/spec/RESEARCH.md, O-B5, ran), so a configured key with surrounding spaces never matches. A key with characters outside printable ASCII never matches either: the header arrives decoded as latin1 (`café` arrives as `cafÃ©`; ran by s5check, tsf/checks/S5/s5check/key.md). In both cases deleting is silently impossible.
+Why it matters: An operator could believe deletes are protected and working when no request can ever succeed.
+Options: A. The server treats a key with leading or trailing whitespace, or with any character outside printable ASCII (0x21–0x7E inside, spaces allowed only between), exactly like an unset key (D-1): it prints the D-1 warning line, and every delete answers 401. B. The server trims the configured key. C. Nothing in code; the operator's steps (section 16) say to use a key without surrounding spaces.
+Chosen: A, with the same warning line as D-1.
+Why: It fails closed, as D-1 does, and the operator is told at startup instead of finding out later. B would silently change a secret the operator chose.
+Recommended: A.
+If wrong: Easy to change.
+Consultant: not consulted.
+Affects: the delete-guard requirements; SPEC 5.2, 7, 16.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
