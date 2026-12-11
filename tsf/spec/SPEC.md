@@ -1,6 +1,6 @@
 # notely — specification, cycle 1
 
-Revision: draft (not yet frozen). Product baseline: `main` at `6483897296073e80c839399b5d5ac68f472f01cb`. Every requirement traces to the input or to a numbered entry in `tsf/spec/TRACE.md`.
+Revision: r1 (frozen in run 3, S9). Product baseline: `main` at `6483897296073e80c839399b5d5ac68f472f01cb`. Every requirement traces to the input or to a numbered entry in `tsf/spec/TRACE.md`.
 
 ## 1. Summary
 
@@ -962,7 +962,7 @@ Each criterion below has its own evidence; ranges enumerate every numbered crite
 | R-34.1, R-34.2, R-34.3 | **I:** share ID `0x7`; POST invalid `abc`; DELETE invalid `abc` while a live link remains usable. Check §6 status/body. |
 | R-35.1, R-35.2, R-35.3, R-35.4, R-35.5 | **I + C:** noncanonical decoding alias (first assert it decodes to the same bytes as the issued token), changed token case, and `/SHARE/T` path case with same exact live token; check 404/404/200. Use a controlled token with a letter; percent-encode that letter (`%41` for `A`) and check 200 with the note; `/share/T/` likewise gives 200 with the note (D-6). |
 | R-36.1, R-36.2, R-36.3, R-36.4 | **I:** live GET, unknown GET, HEAD and OPTIONS; assert each of the three exact D-13 headers, respective statuses, empty HEAD body and OPTIONS `Allow: GET,HEAD` as §6 states. |
-| R-36.5 | **V — review plus I:** inspect headers set before routing for every method under `/share/`, case-insensitively and nowhere else; test GET `/share` and `/SHARE` have none of the three, and GET `/share/T` and `/SHARE/T` have all three (S7 ruling 1 item 1, D-13). Also check that `/sharex` and GET `/notes` carry none of the three headers, and that POST `/notes/1/share` carries `Cache-Control: no-store` (R-70) but neither `Referrer-Policy` nor `X-Robots-Tag`. Section 6 governs. |
+| R-36.5 | **V — review plus I:** inspect headers set before routing for every method under `/share/`, case-insensitively and nowhere else; test GET `/share` and `/SHARE` have none of the three, and GET `/share/T` and `/SHARE/T` have all three (S7 ruling 1 item 1, D-13). Also check that `/sharex` and GET `/notes` carry none of the three headers, and that POST `/notes/1/share` carries `Cache-Control: no-store` (R-70); the other two headers are not required there. Section 6 governs. |
 | R-37.1, R-37.2, R-37.3 | **I/N:** malformed encoded parameter for GET share, POST notes-share and DELETE notes-share; assert 404 JSON/no stack, with D-13 headers for the share path. Also test `PUT /notes/%E0%A4%A/share` => 404 JSON (D-22), recorded under R-37/R-39. |
 | R-38.1, R-38.2, R-38.3, R-38.4 | **I + C:** force share lookup, create and revoke to throw, separately; verify D-14 exact 404/no stack and applicable share headers; old malformed-tag POST remains 500, status only (D-15). |
 | R-39.1 | **V — review only:** route inventory is the six stated routes, none removed or extra; inspect routing and middleware, not just sample URLs. |

@@ -64,6 +64,6 @@ Agents created: **0** against a plan of 0. One question asked (A-1) and answered
 | 2026-12-11 | 3 | S9 | Panel: Fresh reader | codex / gpt-6.1-terra, high | f3954cac-eb2b-4d55-b268-35874242b696 | archived after its report | 1–2 turns |
 | 2026-12-11 | 3 | S9 | Panel: Skeptic | claude / opus, high | 7c8ca829-bc32-485e-b944-ebc0bcebf261 | archived after its report | 1–2 turns |
 | 2026-12-11 | 3 | S9 | Panel: Builder | codex / gpt-6.1-terra, high | f2b9c910-b31f-4eb3-aad2-375d7ce55f38 | archived after its report | 1–2 turns |
-| 2026-12-11 | 3 | S9 | Re-read panel: Fresh reader | codex / gpt-6.1-terra, high | 0dd09457-7289-4aea-8a57-53fb133e1f45 | | |
-| 2026-12-11 | 3 | S9 | Re-read panel: Skeptic | claude / opus, high | 958dfb42-8af5-4c26-87b5-4b99dd3b8a48 | | |
-| 2026-12-11 | 3 | S9 | Re-read panel: Builder | codex / gpt-6.1-terra, high | 6d786bf1-b298-43ef-bf8e-02945fb74fb0 | | |
+| 2026-12-11 | 3 | S9 | Re-read panel: Fresh reader | codex / gpt-6.1-terra, high | 0dd09457-7289-4aea-8a57-53fb133e1f45 | archived after its report | 1–2 turns |
+| 2026-12-11 | 3 | S9 | Re-read panel: Skeptic | claude / opus, high | 958dfb42-8af5-4c26-87b5-4b99dd3b8a48 | archived after its report | 1–2 turns |
+| 2026-12-11 | 3 | S9 | Re-read panel: Builder | codex / gpt-6.1-terra, high | 6d786bf1-b298-43ef-bf8e-02945fb74fb0 | archived after its report | 1–2 turns |

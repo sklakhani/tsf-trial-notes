@@ -15,7 +15,7 @@ Seats, all new: Fresh reader (codex gpt-6.1-terra, `0dd09457`), Skeptic (claude 
 | Today's tag parsing is not neutral under AND | skeptic S-5, P3 | ESCALATE | **D-9** moved to the user's call |
 | "No other routes exposed" read in its weak sense without saying so | skeptic S-6, P2 | PROPOSE FIX | D-7 now says so, and points the strong sense to A-5 |
 | A global no-stack handler never offered to the user | skeptic S-7, P6 | ESCALATE | Added to A-3 as option 1a |
-| Startup testing over-engineered | skeptic S-8 | CONTEST | A spawned server must also show that the environment's key reaches `makeApp` (R-9, R-10, R-68, R-69 send a delete to it), which needs a known port (D-25) |
+| Startup testing over-engineered | skeptic S-8 | CONTEST | A spawned server must also show that the environment's key reaches `makeApp` (R-68 and R-69 send a delete to the spawned server; R-9 and R-10 check its output), which needs a known port (D-25). Corrected after Astra's delta 2 |
 | The injection options exist for tests | skeptic S-9; builder | CONTEST | Decision panel 2 (D-20) settled it. The ticket fixes the exact interface (section 13.2) |
 | Rotation and rollout erase notes, with no option offered | skeptic S-10, P5 | CONTEST | A-4 offers option 2 (persistence, a new cycle). Section 16 tells the user to save first |
 | GET vs GET and HEAD at the boundary | skeptic S-11; fresh | PROPOSE FIX | 5.2, 7.2 and the glossary now say "`GET` and `HEAD`" |
