@@ -4,7 +4,7 @@ This is a research reference, not a specification or approval of an implementati
 
 ## Provenance, dates and reading guide
 
-Astra states she recorded expectations before searching (the same file contains the findings); Opus committed expectations before searching. They recorded them, respectively in tsf/checks/S3/astra/research-a-c.md and tsf/checks/S3/opus/research-b-expectations.md. Their hypotheses are not evidence. Opus fetched primary sources and ran experiments X1–X4; Astra fetched product documentation and first-hand reports. All external fetches were on **2026-12-10 UTC**, according to each worker's clock, despite the brief's anticipated 2026-12-11 date. In the Opus findings, [fetched] and [ran] refer to Opus, not Astra; [inference] and [recalled, not fetched] remain distinct. Source IDs S1–S29 resolve to the URL, displayed date and fetch time in the source log below. For Astra's sources each link carries its date and fetched status in the product section. Opus's experiment details and limitations are included below. None of these findings was independently rerun in this merge. [merge edit: Opus’s stack table and label legend were omitted, and his original summary replaced by the merged list.]
+Astra states that expectations were recorded before searching (the same file contains the findings); Opus committed expectations before searching. They recorded them, respectively in tsf/checks/S3/astra/research-a-c.md and tsf/checks/S3/opus/research-b-expectations.md. Their hypotheses are not evidence. Opus fetched primary sources and ran experiments X1–X4; Astra fetched product documentation and first-hand reports. All external fetches were on **2026-12-10 UTC**, according to each worker's clock, despite the brief's anticipated 2026-12-11 date. In the Opus findings, [fetched] and [ran] refer to Opus, not Astra; [inference] and [recalled, not fetched] remain distinct. Source IDs S1–S29 resolve to the URL, displayed date and fetch time in the source log below. For Astra's sources each link carries its date and fetched status in the product section. Opus's experiment details and limitations are included below. None of these findings was independently rerun in this merge. [merge edit: Opus’s stack table and label legend were omitted, and Opus’s original summary was replaced by the merged list, with five items restored in round 1.]
 
 ## Delete key check
 
@@ -94,10 +94,10 @@ The same page says it is "suitable for comparing HMAC digests or secret values l
   - (i) the server starts, and every delete is refused (401, or 500/503);
   - (ii) the server refuses to start without the key;
   - (iii) deletes are allowed (fail open).
-- Option (iii) contradicts "Deny by Default" and reopens D06.
+- Option (iii) contradicts "Deny by Default" and reopens DRIFT D06.
 - Option (ii) changes startup, which "Nothing else changes" (A1:12) may forbid. It would also break the documented `npm start` with no environment (`README.md:8`) and the existing tests, which never set the key (`test/notes.test.js:6`).
 - Option (i) keeps startup unchanged.
-- Why this must be decided explicitly (O-B5): the header values were **[ran]** in X1 (an empty header arrives as `""`, an absent one as `undefined`); that a naive `===` then accepts `undefined === undefined` (key unset, header absent) and `"" === ""` (key empty, header empty) is **[inference]**, not run.
+- Why this must be decided explicitly (O-B5): the header values were **[ran]** in X1 (an empty header arrives as `""`, an absent one as `undefined`); that a naive `===` then accepts `undefined === undefined` (key unset, header absent) and `"" === ""` (key empty, header empty) is **[inference]**, not run. [merge edit: split run/inference]
 
 ### O-B7. What a 401 must carry, and whether 401-versus-404 ordering is addressed
 
@@ -246,7 +246,7 @@ Its arithmetic, also quoted:
 This applies directly to notely, because note ids are sequential (`src/server.js:7,14`, DRIFT B09).
 
 - **[inference]** OWASP's 64-bit floor is written for **session ids, which expire**. The product does not specify expiry. If a share token lives until revoked or restart (`README.md:11`, in-memory), the floor may be insufficient; the appropriate strength is a specification decision. [merge edit: replaced original assumption of no expiry]
-- **Proposal (spec decides):** 32 bytes from `randomBytes`, giving 256 bits, comfortably above the floor. 16 bytes (128 bits) meets OWASP’s stated minimum for generated tokens; 32 bytes exceeds its preferred 160 bits. The risk of more bytes is only a longer URL.
+- **Proposal (spec decides):** 32 bytes from `randomBytes`, giving 256 bits, comfortably above the floor. 16 bytes (128 bits) meets OWASP’s stated minimum for generated tokens; 32 bytes exceeds its preferred 160 bits. The risk of more bytes is only a longer URL. [merge edit: s3check S1; Opus wrote “16 bytes (128 bits) is also far above it”.]
 - **Trap.** `Math.random`, `Date.now`, the note id or a hash of the note id are not CSPRNG output and fail "unguessable" (`docs/product.md:15`).
 
 ### O-B3. A URL-safe encoding: `base64url`, and a trap in decoding
@@ -302,7 +302,7 @@ and
 
 > "URLs … appear within application logs, such as within web servers and in browser history."
 
-- **[inference]** If `GET /share/:token` returns JSON rather than an HTML page with links, the browser navigation risk depends on how a client renders it; the response format is not specified. [merge edit: original asserted JSON and referer exposure]
+- **[inference]** If `GET /share/:token` returns JSON rather than an HTML page with links, the browser navigation risk depends on how a client renders it; the response format is not specified. [merge edit: original asserted JSON, citing docs/product.md:16]
 
 **`Cache-Control: no-store`. [fetched] S10**, RFC 9111 §5.2.2.5:
 
@@ -315,6 +315,8 @@ and
 > "A 404 response is heuristically cacheable"
 
 **[inference]** After revocation, the 404 for a revoked token could itself be cached by an intermediary. This depends on an intermediary cache; deployment topology is not established. [merge edit: original assumed no intermediary]
+
+**[ran] by s3check C1** (throwaway app, Express 4.22.3): `res.json` sends `ETag: W/"…"` and no `Cache-Control` header, which is the baseline for the no-store proposal.
 
 **`X-Powered-By` (DRIFT B13).**
 - **[fetched] S13**: "x-powered-by … Default: true. Enables the "X-Powered-By: Express" HTTP header."
@@ -418,14 +420,14 @@ Context from S1: 24.x is also "Maintenance LTS", and 26.x is "**Active LTS**". 2
 - The same route in an app with `app.set("env","production")`, set in the script rather than through `NODE_ENV`, gave `500`, no stack, and a body beginning `<pre>Internal Server`.
 - `process.env.NODE_ENV` was `null`.
 
-**[ran] X2/X3**, against the unchanged vetted `node src/server.js` (section 4). **This is a new instance of DRIFT B05, on the very line the AND change edits:**
+**[ran] X2/X3**, against the unchanged vetted `node src/server.js` (Opus experiments, X2/X3). **This is a new instance of DRIFT B05, on the very line the AND change edits:**
 - `GET /notes?tags[toString]=x` gives **500**.
 - The body is `TypeError: Cannot convert object to primitive value | at String (<anonymous>) | at file:///root/work/tsf-wt/w/3-01-opus/src/server.js:22:22`.
 - The cause: `String(req.query.tags)` at `src/server.js:22` throws on a qs-parsed object whose `toString` is a string (O-B9).
 
 **Findings.**
 - The stack-trace leak depends on `env`. `NODE_ENV` may not be set in the factory's clean environment (RULES §5.2), and a deployment's environment is the user's (rule 3).
-- **[inference]** Inside the code, a custom error handler, or `app.set('env', …)`, would stop the leak without touching `NODE_ENV`. Either one is a behaviour change, and the freeze (A1:12) covers B05 unless the specification decides otherwise.
+- **[inference]** Inside the code, a custom error handler, or `app.set('env', …)`, would stop the leak without touching `NODE_ENV`. Either one is a behaviour change, and the freeze (A1:12) covers DRIFT B05 unless the specification decides otherwise.
 - **Trap.** Proposing `NODE_ENV=production` as "the fix" in the factory environment.
 
 ### O-B10. `express.json`'s default body limit at body-parser 1.20.9
@@ -481,6 +483,8 @@ Bare `node --test` ran exactly `src/thing.test.js`, `test/notes.test.js` and `te
 - `node_modules` is excluded in practice. **The v22 test page does not state that exclusion**: the only `node_modules` mention I found is about coverage ("`node_modules/` directories are, by default, not included in the coverage report"). It is observed, not documented.
 - **[inference]** Any file under `test/` is executed as a test file, so helpers placed there run as tests too. Place helpers elsewhere, or accept that.
 
+[ran] s3check C2: bare `node --test` also discovers test-named files under `tsf/`, including `tsf/checks/a/test/foo.js` and `tsf/checks/a/zzz.test.js` in a throwaway tree; no such files were found there today. A future test-named research file may therefore run.
+
 ### O-B15. Express 4's support status
 
 **[fetched] S11**, expressjs.com "Version Support":
@@ -520,7 +524,7 @@ The table row reads: "v4.x | 0.10.0 | April 2014 | ongoing". The v5.x row reads:
 | Advisory | Affected range | Locked | Published |
 |---|---|---|---|
 | GHSA-27r3-jxmh-p828 / CVE-2026-111181, high, "body-parser vulnerable to Denial of Service via trailing bytes after a compressed request" | `< 1.20.9`, patched in `1.20.9` | **1.20.9, exactly the fix** | 2026-10-23 |
-| GHSA-37ch-88jc-xwx2 / CVE-2026-4867, high, path-to-regexp "Regular Expression Denial of Service via multiple route parameters" | `< 0.1.13`, patched in `0.1.13` | **0.1.13, exactly the fix** | 2026-03-27 |
+| GHSA-37ch-88jc-xwx2 / CVE-2026-4867, high, path-to-regexp "Regular Expression Denial of Service via multiple route parameters" [merge edit: title completed; Opus’s slice quoted a truncated summary] | `< 0.1.13`, patched in `0.1.13` | **0.1.13, exactly the fix** | 2026-03-27 |
 | GHSA-x5fp-wj9c-mxmx / CVE-2026-82562, medium, "qs array-limit bypass via bracket-key comma parsing" | `>= 6.14.2, <= 6.15.3` | 6.16.3 | 2026-09-02 |
 | GHSA-6pq8-jhm2-2vcw / CVE-2026-110816, medium | `>= 6.7.0, <= 6.16.0` | 6.16.3 | 2026-10-27 |
 | GHSA-pj86-cfqh-vqx6 / CVE-2024-51999, express | **withdrawn** | n/a | 2025-12-01 |
@@ -554,8 +558,6 @@ The 2024 batch (CVE-2024-45296, -52798, -43796, -45590, -47764, -43799, -43800) 
 
 ## Existing products and complaints
 
-README.md:11 “no secrets” against the shared key (DRIFT M08) is a documentation decision for the specification or the user, not a research question; no outside source settles it.
-
 ### (a) Existing products and projects
 
 Every link in (a) and (c) was fetched by Astra on 2026-12-10 UTC (clock about 23:40); pages show no date unless one is given; no product was run. Additional sources below are explicitly attributed to the checkers.
@@ -575,11 +577,11 @@ Every link in (a) and (c) was fetched by Astra on 2026-12-10 UTC (clock about 23
 ### GitHub Gist: snippet sharing, but no separate revocation established
 
 - [GitHub Gist security scope](https://bounty.github.com/targets/gist.html) (no date shown; fetched 2026-12-10 UTC) says “anyone with access to the URL” can view it without authentication; it warns revisions “may remain reachable” through Git or a fork after editing or deletion. Thus deleting the gist is not established as revoking all copies. Creator/revoker authority, independent link count, default expiry, robots directive and revoked URL response were not established. Do not treat a secret gist as equivalent to a revocable per-note link. (DRIFT D10/D11/D12)
-- [Gist API](https://docs.github.com/en/rest/gists/gists) (no date shown; fetched 2026-12-10 UTC), Delete a gist: fine-grained tokens need “Gists” user permissions (write), and success is “204 | No Content”. This is an example of a credential-guarded destructive API, not proof of the response for missing or wrong keys in notely. Gist service licence and price not established. (DRIFT D10/D12; context)
+- [Gist API](https://docs.github.com/en/rest/gists/gists) (no date shown; fetched 2026-12-10 UTC), Delete a gist: fine-grained tokens need “Gists” user permissions (write), and success is “204 | No Content”. This is an example of a credential-guarded destructive API, not proof of the response for missing or wrong keys in notely. Gist service licence and price not established. (DRIFT D06; context)
 
 ### (c) Complaints and failure modes
 
-These five are the only complaints found; none is about indexing, revocation latency, or tokens. They are not a basis for a requirement.
+These five items are the only material found: three are user reports, one is a provider warning, and one is background. None is about indexing, revocation latency, or tokens. They are not a basis for a requirement.
 
 - [Joplin forum: publishing workflow](https://discourse.joplinapp.org/t/publishing-unpublishing-workflow-is-odd/32617) (2023-09-09; fetched 2026-12-10 UTC): a user reports “accidentally unpublish my note” and needing to republish and resend a new link. This is a user report of a historical workflow, not a current reproduction or a general prevalence claim. (DRIFT D12)
 - [Joplin forum: publish interface](https://discourse.joplinapp.org/t/improve-publish-note-interface/46344) (2025-07-19; fetched 2026-12-10 UTC) reports uncertainty whether copying creates or reuses a link, and says “Clicking this icon doesn't share the note - it unpublishes instead.” [Joplin releases](https://github.com/laurent22/joplin/releases) (date not established for this entry; fetched 2026-12-10 UTC) says “Unpublish button uses a misleading share icon”; version and present UI not independently established. (DRIFT D12)
@@ -605,7 +607,6 @@ These five are the only complaints found; none is about indexing, revocation lat
 - The stack-trace leak depends on `env`/`NODE_ENV`, which cannot be set in the clean environment ([fetched] S15/S21/S22, [ran] Opus X1, O-B8).
 - Node 22 reaches end of life on 2027-04-30 ([fetched] S1/S2, O-B1).
 - Invalid percent-encoding on a share route produced a 400 stack before the handler ([ran] s3check C1, throwaway app, O-B13); the vetted server was not run for this case.
-
 - Direct equality can accept an unset key against a missing header, or an empty key against an empty header (**[inference]** from header values observed in Opus X1; O-B5–O-B6). Raw `timingSafeEqual` throws on unequal byte lengths (**[ran]** Opus X1; O-B4).
 - A repeated tag query can exceed the parser limit, silently dropping tags and, as **[inference]**, potentially widening an AND result; an object-shaped query can trigger a 500 with a stack on the baseline server (Opus X1–X3, O-B8–O-B9).
 - Base64url decoding accepts aliases; comparing decoded bytes is not necessarily the same as matching the issued string (Opus X1, O-B3).
@@ -614,6 +615,8 @@ These five are the only complaints found; none is about indexing, revocation lat
 - Building an absolute URL from request host can reflect a caller-controlled host; deployment and proxy assumptions remain open (O-B12).
 
 ## Not established
+
+README.md:11 “no secrets” against the shared key (DRIFT M08) is a documentation decision for the specification or the user, not a research question; no outside source settles it. It is settled in the entries (D-11).
 
 Product-specific gaps are recorded with each product. In particular the surveyed sources did not establish Joplin's revoked response, deletion effect, default expiry or search directive; Notion's exact revoked response and default expiry; or Gist's independent revocation. No verified first-hand complaint was found in Astra's slice for indexing, referrer or log leakage, forwarding, guessable tokens, expiry surprises, or an unclear post-revocation error. Joplin and GitHub tag/label conventions are cited above; their syntax differs from notely. Opus did not establish IANA scheme registration, proxy/TLS/HTTP2 behaviour, Express 5 behaviour, the share creation route collision by execution, or non-GitHub advisory databases. No claim of absence follows from these gaps.
 
@@ -663,14 +666,12 @@ Product-specific gaps are recorded with each product. In particular the surveyed
 - MIT: express, body-parser, path-to-regexp, finalhandler, cookie, send, serve-static.
 - BSD-3-Clause: qs.
 - All 68 locked packages: MIT 65, ISC 2, BSD-3-Clause 1, which matches RULES §5.1.
-- **No new package is proposed** (section 3), so no new licence arises.
+- **No new package is proposed** (O-B17), so no new licence arises.
 
 ---
 
 
 ## Opus experiments, expectations and limitations
-
-[ran] s3check C2: bare `node --test` also discovers test-named files under `tsf/`, including `tsf/checks/a/test/foo.js` and `tsf/checks/a/zzz.test.js` in a throwaway tree; no such files were found there today. A future test-named research file may therefore run.
 
 ### Experiments: exactly what was run and seen
 
@@ -730,7 +731,7 @@ My expectations are in `research-b-expectations.md` (`9ad5b86`).
 **Ran:**
 - the git commands: `. env.sh` then `git add`/`commit` for the expectations and this file; `git status --short`; `git check-ignore -v`;
 - the vetted install I0;
-- experiments X1–X4 (section 4);
+- experiments X1–X4 (above);
 - `curl` fetches S1–S29;
 - local `grep`/`sed`/`python3 -I` to extract text, run on the downloaded files, from a scripts folder separate from the data;
 - a pre-commit secret scan of this file.
@@ -778,3 +779,11 @@ Read the assigned product documents, source and test, package manifests, specifi
 - S5: add s3check's malformed route and NUL observations.
 - S6: identify thin complaint coverage and one-versus-many tradeoff.
 - Notes: date the Joplin entry, correct advisory title, mark inferences, and add test discovery and ETag observations.
+
+## Changes in round 2
+
+- Add s3check C1's weak ETag and absent Cache-Control observation.
+- Mark ruled edits to run/inference, OWASP wording and the advisory title; correct the JSON edit attribution.
+- Consolidate the traps list; correct the Gist tag and move M08 to its settled documentation context.
+- Qualify DRIFT references, repair section links, use neutral agent wording and distinguish complaint material.
+- Move s3check C2 to the test-discovery finding.
