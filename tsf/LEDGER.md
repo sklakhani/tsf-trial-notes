@@ -19,6 +19,11 @@ One line per agent, written as it is created. Recording only; it limits nothing.
 | 2026-12-12 | 5 | setup | Opus (worker) | claude / opus (reports Claude Opus 5.5, claude-opus-5-5), high | fbcaa658-6000-4f5c-a89e-800e3a9d2335 | working | "ready"; reported running three read-only git commands without the hooks-off export, and asked for the hooks directory (sent) |
 | 2026-12-12 | 5 | setup | Astra (worker) | codex / gpt-6.1-terra, high (reports "GPT-6 (Codex)") | a5da2d74-1c1a-4deb-b794-ae40ac4da45f | working | "ready" only; 1 turn |
 | 2026-12-12 | 5 | setup | Supervisor (self) | claude / opus high | 86154b37-993a-44bf-8c79-ef047177507e | ends the run | — |
+| 2026-12-12 | 5 | r3-delta | deltacheck (checker in Grok's seat) | codex / gpt-6.1-terra, high | 24d6fbb7-36fe-414f-8974-2ffe7441b603 | archived after its checks were merged | key, check, two delta checks; 4 turns |
+| 2026-12-12 | 5 | S9 | flow walker | claude / opus, high | 340b9c5f-1dbf-4030-bee0-ab0b4671f490 | working | |
+| 2026-12-12 | 5 | S9 | panel: fresh reader | codex / gpt-6.1-terra, high | c7ec15e9-f27a-4c4b-a3f6-cca34d50040a | working | |
+| 2026-12-12 | 5 | S9 | panel: skeptic | claude / opus, high | 005a61c4-317c-4b39-8d33-d6fb59821dda | working | |
+| 2026-12-12 | 5 | S9 | panel: builder | codex / gpt-6.1-terra, high | 9586aaaa-e7df-4847-8053-b17a3e36b596 | working | |
 
 ## Scorecards
 
