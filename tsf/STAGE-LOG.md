@@ -47,3 +47,4 @@ RECORDS PULL REQUEST: none
 RUN 5 FINISHED: review, gate opened  2026-12-12T04:12:46Z  8 against 13
 RUN 6 STARTED: build  2026-12-12T04:18:04Z  2d9da4b5-aafd-4f55-bb24-d66e6a008020  TSF 0.6.1
 INPUT READ: 6483897296073e80c839399b5d5ac68f472f01cb; issues and comments up to 2026-12-12T04:18:04Z (not read: gh unavailable, standing user override for cycle 1)
+STAGE B0 CLOSED: 078448d9e3970773bb24f31a4b633fca1c607e6b
