@@ -289,3 +289,15 @@ An estimate, not a limit. Grok and Gemini: `traycer_list_harness_models` refuses
 - Rulings made while applying: D-28 (what counts as malformed; checked by a throwaway `String()` experiment in the scratchpad, no repo code run) and D-29 (no id used up; raised by both keys). The drafter's three questions were answered: stale A-3/A-5 status wording updated; R-38.4's control asserts the status only; section 1 says "three changes and one fix".
 - Round 1 (draft `9bc5791`): 2 MUST FIX (an unqualified "old routes keep their errors" claim; the proposed D-27 wording got priorities wrong), 1 SHOULD FIX, 3 NOTEs accepted, 1 NOTE declined (extra coercion tests). Round 2 (`8515880`): one SHOULD FIX (section 14) and one NOTE. Final `1418150`: both pass.
 - One remaining mismatch, left as it is: the user's A-5 words say only GET /share/<token> is exposed; §7.2 and §16 step 2 (r2, unchanged) say GET and HEAD. Express answers HEAD from the GET route, and the user said in run 4 to keep the specification as it stands.
+
+### Run 5 outcome
+
+- Review finished: A-3 changed to option 2 (REVIEW 1); every panel and supervisor entry kept (REVIEW 2); nothing raised on the open floor (REVIEW 3).
+- Applied as r3: R-56 (a malformed `tags` answers `400 {"error": "invalid tags"}`, uses up no id) moved from Later to Should; R-48 and R-49 withdrawn; D-28 (what "malformed" means) and D-29 (no id used up), both confirmed by the user before the freeze.
+- S9: a flow walk, a three-seat panel and a blessing (72/100). One point went to the user (D-28's reach: option 1 plus a docs line). After the blessing, the user rewording of that docs line made r4, delta-checked and not blessed again.
+- r4 frozen at `d513781` (SPEC blob `53eb194`). Readiness: all ten lines pass. `VERDICT: READY`, confidence 81 (blessing 72, Opus 78, Astra 82). The user said "build this version": **gate 1 is OPEN on r4** (gate commit `48c6f88`).
+- Records pull request: none (the user's override, point 3). Compare link: https://github.com/sklakhani/tsf-trial-notes/compare/main...tsf/records
+- Agents created: 8 against a plan of 2 to about 13. All archived; their worktrees removed; their local branches `tsf/w/5-*` kept, never pushed.
+- Noted for later runs: the codex seats' first reads of the 1,100-line specification were truncated three times out of five. Brief every reader to read in one command per chunk of at most 150 lines.
+- Noted: the supervisor's first REVIEW question used an option picker; the user said this run is headless and every question must be plain text.
+- Noted: some run-5 timestamps in the records were first written as estimates; they were corrected to the commit times before the gate.
