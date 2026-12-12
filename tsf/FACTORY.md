@@ -282,3 +282,10 @@ An estimate, not a limit. Grok and Gemini: `traycer_list_harness_models` refuses
 | S9 panel and blessing of a changed revision, flow walk | up to 5 | as run 4 |
 | Decision panels (allowance) | up to 3 | claude `sonnet`, codex `gpt-6-luna`, claude `haiku` |
 | **Total** | **2 if nothing changes; about 13 at most** | |
+
+### Run 5: how the A-3 change was redone (stage r3-delta)
+
+- The A-3 option 2 change reaches S4 (sections 1, 3, 4, 5, 6, TRACE), S5 (section 8), S6 (sections 11, 12, 14, 16), S7 (section 13) and S8 (section 15). It was redone as **one change set** with one drafter, Opus, because it is one small coherent change; S5, S6 and S8 are normally drafted by Astra. Checkers: Astra (no part in the draft) and deltacheck, a new codex `gpt-6.1-terra` agent in Grok's seat. Both answer keys were committed before the draft existed (Astra `aa74ac4`, deltacheck `586da6b`).
+- Rulings made while applying: D-28 (what counts as malformed; checked by a throwaway `String()` experiment in the scratchpad, no repo code run) and D-29 (no id used up; raised by both keys). The drafter's three questions were answered: stale A-3/A-5 status wording updated; R-38.4's control asserts the status only; section 1 says "three changes and one fix".
+- Round 1 (draft `9bc5791`): 2 MUST FIX (an unqualified "old routes keep their errors" claim; the proposed D-27 wording got priorities wrong), 1 SHOULD FIX, 3 NOTEs accepted, 1 NOTE declined (extra coercion tests). Round 2 (`8515880`): one SHOULD FIX (section 14) and one NOTE. Final `1418150`: both pass.
+- One remaining mismatch, left as it is: the user's A-5 words say only GET /share/<token> is exposed; §7.2 and §16 step 2 (r2, unchanged) say GET and HEAD. Express answers HEAD from the GET route, and the user said in run 4 to keep the specification as it stands.
