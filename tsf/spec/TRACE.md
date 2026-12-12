@@ -27,7 +27,7 @@ One row per requirement in `tsf/spec/SPEC.md` section 6. The tickets, tests and 
 | R-19 | An empty piece asks for the empty tag | Should | D-9 | R-19.1 | | | |
 | R-20 | Repeated tags and repeated parameters read as today | Should | D-9; A1:12 "Nothing else changes" | R-20.1, R-20.2 | | | |
 | R-21 | Create a share link: 201 `{url: "/share/<token>"}` | Must | docs/product.md:15 "`POST /notes/:id/share` returns `{url}` with an unguessable token"; A1:12 "build F3"; D-4; D-8 | R-21.1 | | | |
-| R-22 | Creating and revoking a link need no key (subject to A-5) | Should | D-3; A-5 (unreviewed) | R-22.1, R-22.2, R-22.3, R-22.4 | | | |
+| R-22 | Creating and revoking a link need no key (subject to A-5) | Should | D-3; A-5 (reviewed 2026-12-12, run 4, kept, option 1) | R-22.1, R-22.2, R-22.3, R-22.4 | | | |
 | R-23 | Token: 32 random bytes, base64url, not derived | Must | docs/product.md:15 "an unguessable token"; D-6 | R-23.1, R-23.2 | | | |
 | R-24 | Link shows the one note `{id, text, tags}`, read-only | Must | docs/product.md:16 "`GET /share/:token` returns the note read-only, no other routes exposed"; D-7 | R-24.1 | | | |
 | R-25 | Unissued token: 404 | Must | D-7 | R-25.1 | | | |
