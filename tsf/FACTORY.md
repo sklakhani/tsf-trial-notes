@@ -231,3 +231,17 @@ Received 2026-12-12 through the agent channel (sender shown as this supervisor's
 > Go on from Step 1 with all seven items.
 
 Checked against this file: it matches standing acceptances 4 and 5 and the second deviation (the model rule).
+
+### Agent plan, run 4 (review run)
+
+An estimate, not a limit. Providers answering: Claude (`claude`) and GPT (`codex`), both proved by creating a worker and getting "ready" (ledger). Grok and Gemini: `traycer_list_harness_models` refuses both today ("Grok is disabled", "Antigravity is disabled"), so the "without Grok" substitutions apply and there is no Neon. Models follow the owner's rule.
+
+| Stage / use | Agents | Provider and model |
+|---|---|---|
+| Long-lived workers (numbers for the verdict; drafting and checking the stages the answers reach) | 2 | claude `opus` high; codex `gpt-6.1-terra` high |
+| Second checker in Grok's seat, one per stage redone (if the answers change the specification; S4, S5, S6 likely under A-5 option 2 or A-3 option 2) | up to 3 | codex `gpt-6.1-terra` for Opus-drafted stages; claude `sonnet` for Astra-drafted stages |
+| S9 flow walk, if flows change | up to 1 | claude `opus` high |
+| S9 panel, if the changes reach scope, flows or more than a quarter of the requirements | up to 3 | codex `gpt-6.1-terra`, claude `opus`, codex `gpt-6.1-terra` |
+| S9 blessing of a changed revision | up to 1 | codex `gpt-6.1-terra` high |
+| Decision panels (allowance) | up to 3 | claude `sonnet`, codex `gpt-6-luna`, claude `haiku` (Opus / gpt-6.1-terra if security) |
+| **Total** | **2 if nothing changes; about 13 at most** | |
