@@ -322,3 +322,21 @@ An estimate, not a limit. Grok and Gemini: `traycer_list_harness_models` refuses
 | 7 | Where the factory runs | Unchanged. One SSH key through `core.sshCommand`, greeting `sklakhani/tsf-trial-notes` (a repository key); the SSH agent holds no identities; no credential helper, no saved password; no cloud, hosting, registrar, payment or registry login by name; no other checkouts; one host (`tsf-trial-1`). Traycer tasks with content: runs 1, 2, 3, 4, 4b and 5 of this factory, none working; covered by standing acceptance 5. |
 
 Machine: 4 CPUs, 7 GiB (`free`), Node v22.24.0.
+
+### Agent plan, run 6 (build run)
+
+An estimate, not a limit. Providers answering: Claude (`claude`) and GPT (`codex`), both proved by creating a worker and getting "ready" (ledger). Grok and Gemini: `traycer_list_harness_models` refuses both ("Grok is disabled", "Antigravity is disabled"); the "without Grok" substitutions of section 4 apply and there is no Neon. Models follow the owner's rule (nothing above Opus; GPT on `gpt-6.1-terra` or lower) and the user's selection guide (implementation: codex `gpt-6.1-terra` high or claude `sonnet` high; tests: claude `sonnet` medium or codex `gpt-6-luna` high; review: claude `opus` high or codex `gpt-6.1-terra` high). A ticket's Builder and Tester come from different providers; its Reviewer from the provider other than the Builder's.
+
+| Stage / use | Agents | Provider and model |
+|---|---|---|
+| Long-lived workers (B2 proposals and checks; B3 checks; B5 drift) | 2 | claude `opus` high; codex `gpt-6.1-terra` high |
+| B2 panel (Skeptic, Builder lenses) | 2 | codex `gpt-6.1-terra` high; claude `opus` high |
+| B3 panel (Builder lens on every ticket) | 1 | codex `gpt-6.1-terra` high |
+| B3 blessing (plan and tickets) | 1 | codex `gpt-6.1-terra` high |
+| B4, per ticket: Builder, Tester, Reviewer (about 4 to 5 tickets) | 12 to 15 | Builders alternate codex `gpt-6.1-terra` high / claude `sonnet` high; Tester the other provider (claude `sonnet` medium / codex `gpt-6-luna` high); Reviewer the other provider (claude `opus` high / codex `gpt-6.1-terra` high) |
+| B5: clean clone, acceptance walk, security read | 3 | codex `gpt-6.1-terra`; claude `opus`; codex `gpt-6.1-terra` (all high) |
+| B6 blessing | 1 | codex `gpt-6.1-terra` high |
+| Decision panels and fix tickets (allowance) | up to 6 | claude `sonnet`, codex `gpt-6-luna`, claude `haiku` panels; fix-ticket trios as B4 |
+| **Total** | **about 25 to 31** | (the gate expected about 25 to 30) |
+
+B0's toolchain proof (ran, 2026-12-12): the build line `tsf/build-c1` starts at `main` `6483897`; in its worktree `/root/work/tsf-wt/w/6-00-buildline`, the vetted install (clean environment, outside the namespace) exited 0 with 68 packages, and `node --test` in the namespace gave 3 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo — the same as the S0 baseline.

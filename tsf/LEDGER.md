@@ -25,6 +25,10 @@ One line per agent, written as it is created. Recording only; it limits nothing.
 | 2026-12-12 | 5 | S9 | panel: skeptic | claude / opus, high | 005a61c4-317c-4b39-8d33-d6fb59821dda | archived after its report was merged | one full read; 1 turn |
 | 2026-12-12 | 5 | S9 | panel: builder | codex / gpt-6.1-terra, high | 9586aaaa-e7df-4847-8053-b17a3e36b596 | archived after its report was merged | first read truncated, asked once more; 2 turns |
 | 2026-12-12 | 5 | S9 | blessing of r3 | codex / gpt-6.1-terra, high | cebf69f9-e5c4-41e7-ad3e-54bde2fb802d | archived after its report was saved | first read truncated, asked once more; 2 turns |
+| 2026-12-12 | 6 | setup | Supervisor (self) | claude / opus high | 2d9da4b5-aafd-4f55-bb24-d66e6a008020 | ends the run | — |
+| 2026-12-12 | 6 | setup | Opus (worker) | claude / opus (reports Opus 5.5, claude-opus-5-5), high | 75870045-282c-4b72-addf-10e8e849b28e | working | "ready"; 1 turn |
+| 2026-12-12 | 6 | setup | Astra (worker) | codex / gpt-6.1-terra, high (reports "GPT-6 (Codex)") | 8a4b09b6-cf6f-41e5-9499-3dee48220c02 | working | "ready"; 1 turn |
+| 2026-12-12 | 6 | setup | Grok, Neon | grok, antigravity | — | **not created**: `traycer_list_harness_models` says "Grok is disabled", "Antigravity is disabled" | 0 |
 
 ## Scorecards
 
