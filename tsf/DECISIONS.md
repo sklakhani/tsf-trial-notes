@@ -386,3 +386,17 @@ Affects: section 6.4 (R-40 to R-53); section 15.
 Whose call: supervisor (moved from user on 2026-12-11 after the S10 consultant: which tests demonstrate the freeze you already set is a verification choice, not scope. Moving a behaviour itself to Later would be your call. tsf/checks/S10/consultant/report.md)
 Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept, changed only as A-3 option 2 requires (the user's words in tsf/source/2026-12-12-run5-review.md)
 Applied: not yet
+
+## D-28   2026-12-12T03:10Z   run 5, applying A-3 option 2
+About: What counts as a "malformed tags value" now that it answers 400 (A-3 option 2, the user's words: "also fix the malformed tags 500; a malformed tags value in the body or in the query returns 400 with no stack and no server paths; a Should requirement; every other old route and behaviour stays as the code has it").
+Why it matters: It fixes exactly which requests change from 500 to 400 and which keep today's answer.
+Options: A. Exactly the `tags` values that make today's handlers throw, and so answer 500: in `POST /notes` with valid `text`, a `tags` that is present and not an array (a string, `null`, a number, a boolean, an object), or an array with an element that cannot be turned into text (for example `[{"toString": 1}]`); in `GET /notes`, a `tags` query value that cannot be turned into text (for example `?tags[toString]=x`). Each answers `400 {"error": "invalid tags"}`, with no stack and no file path. B. As A, and also any query `tags` that is an object, such as `?tags[x]=1`, which today answers `200 []`. C. As B, and also validate each body element's type (only strings).
+Chosen: A.
+Why: The user asked to fix "the malformed tags 500" and said "every other old route and behaviour stays as the code has it". `?tags[x]=1` answers `200 []` today (R-50; RESEARCH O-B9), and `[1, true]` is stored as `["1", "true"]` (R-44). Neither is a 500, so both stay. A changes only answers that are 500 today. The order stays: `text` is checked first, so blank `text` with bad `tags` is still `400 {"error": "text required"}` (R-43.4). The error is caught inside the two old handlers, around the `tags` processing alone. Nothing else in those handlers or in the app's error handling changes (D-21 stands for everything else). No document changes: `docs/product.md:11–12` describes only the well-formed case, and stays true.
+Recommended: A.
+If wrong: B is one more criterion and a one-line change, before or after the build.
+Consultant: not consulted. The choice follows from the user's own words.
+Affects: R-38.4, R-48, R-49, R-50 (unchanged under A), R-56; SPEC sections 3, 4, 5, 6, 8, 13, 14, 15; D-15, D-27.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
