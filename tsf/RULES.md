@@ -44,7 +44,7 @@ Real values for this repo:
 
 | For | Command |
 |---|---|
-| Hooks off, always | Before any git command, `mktemp -d` outside the repo: **the empty hooks directory** (run 1: `/tmp/tsf-hooks-U52XrJ`). Every shell command begins by exporting `GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=<that directory> GIT_CONFIG_KEY_1=core.fsmonitor GIT_CONFIG_VALUE_1=false`, so that git started by anything gets them. `--no-verify` is not enough |
+| Hooks off, always | Before any git command, `mktemp -d` outside the repo: **the empty hooks directory** (run 1: `/tmp/tsf-hooks-U52XrJ`; each run makes its own, named in `tsf/FACTORY.md`; run 4: `/tmp/claude-0/-root-work-tsf-trial-notes/4aac9cce-b81b-4f4e-ab7b-07c3478353c3/scratchpad/hooks.31Lb`). Every shell command begins by exporting `GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=<that directory> GIT_CONFIG_KEY_1=core.fsmonitor GIT_CONFIG_VALUE_1=false`, so that git started by anything gets them. `--no-verify` is not enough |
 | Redirect check | `git config --show-origin --get-regexp '^(remote\.pushdefault\|branch\..*\.pushremote\|url\..*\.(insteadof\|pushinsteadof))$'` (the `\|` are literal `|` in the shell). Prints nothing and exits 1 when nothing redirects; any other result fails |
 | Fetch (supervisor) | `git fetch --prune --no-tags --no-recurse-submodules git@github.com:sklakhani/tsf-trial-notes.git '+refs/heads/*:refs/remotes/origin/*'`; again straight after every push |
 | Fetch a pull request's head | Unavailable in this trial (no pull requests) |

@@ -201,3 +201,33 @@ An estimate, not a limit. Providers answering: Claude (`claude`) and GPT (`codex
 - Records pull request: none (the user's override, point 3). Compare link: https://github.com/sklakhani/tsf-trial-notes/compare/main...tsf/records
 - Agent worktrees removed; their local branches `tsf/w/3-*` are kept, never pushed. The records worktree stays.
 - Each `codex` agent asked to read the whole specification first returned partial reads, because its tool output was truncated. Each was asked once to read in 80-line chunks, and then read every line. A brief for a codex reader should ask for chunked reads from the start.
+
+## Run 4 (review run, cycle 1)
+
+- Supervisor: `cd156fc4-966f-46ca-bf24-74e201a61d5e`, claude `opus` high, in Traycer task `3d07deb6-c88e-4de0-912b-a8b43361e2eb` ("TSF trial run 4b"). Empty hooks directory: `/tmp/claude-0/-root-work-tsf-trial-notes/4aac9cce-b81b-4f4e-ab7b-07c3478353c3/scratchpad/hooks.31Lb`.
+- Kind of run: no gate is open; the last run (3) finished with a draft specification (r2). So this is a **review run** (Step 2 table). Nothing moved since run 3: `main` is still `6483897`, no factory files were changed by anyone else, and the only record under `tsf/source/` is already taken up. Issues and comments are not read (the standing override).
+- Machine: 4 CPUs, 7 GiB as `free` reports it (the user says 8 GB). The user says the only other change is a renewed Claude login.
+
+### Setup table, run 4 (2026-12-12)
+
+| # | Item | Result |
+|---|---|---|
+| 1 | One folder | OK. `/root/work/tsf-trial-notes`, the only workspace, on `main`, clean, 0 ahead / 0 behind the pushed branch. |
+| 2 | GitHub | FAILED as before: `gh auth status --hostname github.com` says "You are not logged into any GitHub hosts." The standing override (acceptance 4) covers it; the user confirmed it for this run (below). git 2.43.0. |
+| 3 | The repo | OK from git alone. `origin` is `git@github.com:sklakhani/tsf-trial-notes.git`, with no push URL. The redirect check prints nothing and exits 1. `ls-remote` and fetch succeed. `main` is at `6483897` and `tsf/records` at `f49d2e7`, local equal to pushed. Not a fork, default branch `main`: the user's word from run 1. |
+| 4 | The repo's rules | OK. The tree is unchanged: `.github` `c5a3717…`, `docs` `367b123…`, `src` `9a34d61…`, `test` `d3ad11a…`. There is no rule or notice file at any level and no closed directory. `README.md` names `docs/` as the source of truth. |
+| 5 | Scope | OK. Notes SaaS web application. |
+| 6 | What pushes would set off | Unchanged. `.github` is the same tree on `origin/main` and on `origin/tsf/records`. There is one workflow, `ci.yml`, on `pull_request` only, running on `ubuntu-latest` with `contents: read` and no secrets. Pushes to `tsf/` branches start nothing, and no pull requests are opened (the override). Deployments, webhooks, apps and the default token permission: the user's word from run 1, not read. |
+| 7 | Where the factory runs | One SSH key through `core.sshCommand`, which greets `sklakhani/tsf-trial-notes` (a repository key). The SSH agent holds no identities. No credential helper and no saved password. No cloud, hosting, registrar, payment or registry login by name; the home directory holds only model-provider logins (Claude, Codex). No other checkouts; one host. Traycer tasks with content: "TSF trial run 2", "TSF trial run 3", the run-1 task, and "TSF trial run 4" (`e264ffcb`, one idle supervisor of this factory that wrote no record). All are earlier runs of this factory, covered by standing acceptance 5. |
+
+### The user's message in run 4, word for word
+
+Received 2026-12-12 through the agent channel (sender shown as this supervisor's own agent id, as in runs 1 to 3), after the supervisor's `ACTION NEEDED:` on item 2:
+
+> OPERATOR MESSAGE. I am the user for this run, as in runs 1 to 3.
+>
+> Item 2: the override for this trial is recorded word for word in tsf/FACTORY.md in the records worktree, with the standing acceptance of earlier runs of this factory as tasks within reach. It stands for every run of this cycle, this one included; read it there, check it against what I say here, and do not stop on item 2 again. The model rule also stands: no agent above Opus, GPT on gpt-6.1-terra. Nothing about the machine has changed except its size (8 GB, 4 CPUs) and a renewed Claude login.
+>
+> Go on from Step 1 with all seven items.
+
+Checked against this file: it matches standing acceptances 4 and 5 and the second deviation (the model rule).
