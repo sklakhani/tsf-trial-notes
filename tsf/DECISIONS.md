@@ -400,3 +400,17 @@ Affects: R-38.4, R-48, R-49, R-50 (unchanged under A), R-56; SPEC sections 3, 4,
 Whose call: supervisor
 Reviewed: not yet
 Applied: not yet
+
+## D-29   2026-12-12T03:25Z   run 5, applying A-3 option 2 (raised by both r3-delta answer keys)
+About: Whether a request refused for invalid `tags` uses up a note id. Today `POST /notes` builds `{ id: nextId++, text, tags: tags.map(...) }`. The id is taken before `tags.map` throws, so a malformed `tags` that answers 500 still uses up the next id (src/server.js:14). The next good note skips a number.
+Why it matters: It fixes the exact ids the tests and users see after a refused request.
+Options: A. A request refused with `400 {"error": "invalid tags"}` creates nothing and uses up no id, like the `400 {"error": "text required"}` refusal today. B. It uses up an id, as the 500 does today.
+Chosen: A.
+Why: The used-up id is a side effect of the crash the user asked to fix. Every other refusal (`text required`, the parser's 400 and 413) uses up no id. With A, every 400 behaves the same way and ids stay without gaps. The change stays inside the fix: it alters no request that does not answer 500 today.
+Recommended: A.
+If wrong: one line of code and one criterion, before or after the build.
+Consultant: not consulted. Both independent answer keys raised it as open (tsf/checks/r3-delta/astra/key.md at aa74ac4, tsf/checks/r3-delta/deltacheck/key.md at 586da6b). Neither key is shown to the drafter.
+Affects: R-56; R-47; SPEC sections 5, 6, 8, 13, 15.
+Whose call: supervisor
+Reviewed: not yet
+Applied: not yet
