@@ -43,7 +43,7 @@ One row per requirement in `tsf/spec/SPEC.md` section 6. The tickets, tests and 
 | R-35 | Token opens the link only when the path, as Express decodes it, is exactly the issued token | Should | D-6 | R-35.1, R-35.2, R-35.3, R-35.4, R-35.5 | | | |
 | R-36 | Share responses (any method, incl. HEAD and OPTIONS) carry no-store, no-referrer and noindex directives | Should | D-13 | R-36.1, R-36.2, R-36.3, R-36.4, R-36.5 | | | |
 | R-37 | Undecodable path on the three new routes: 404, no stack | Should | D-14 | R-37.1, R-37.2, R-37.3 | | | |
-| R-38 | Error inside the three new handlers: 404, no stack; old routes unchanged (r3: R-38.4's control is now `DELETE /notes/%E0%A4%A` answering 400 before the route, status only) | Should | D-14; D-21; D-15 (status only for the old-route control) | R-38.1, R-38.2, R-38.3, R-38.4 | | | |
+| R-38 | Error inside the three new handlers: 404, no stack; old routes unchanged, except the malformed-tags cases, which answer 400 under R-56 (A-3 option 2) (r3: R-38.4's control is now `DELETE /notes/%E0%A4%A` answering 400 before the route, status only) | Should | D-14; D-21; D-15 (status only for the old-route control) | R-38.1, R-38.2, R-38.3, R-38.4 | | | |
 | R-39 | The share feature adds only its three routes, removes none | Should | docs/product.md:16 "no other routes exposed"; D-7; D-13; D-22 | R-39.1, R-39.2, R-39.3, R-39.4 | | | |
 | R-40 | Creating a note unchanged, no key | Must | docs/product.md:6 "`POST /notes` with `{"text": "..."}` creates a note; returns `{id, text, tags}`."; docs/product.md:11; A1:12 "Nothing else changes" | R-40.1 | | | |
 | R-41 | Omitted `tags` gives `[]` | Should | A1:12 "Nothing else changes"; src/server.js:10; A-3 | R-41.1 | | | |
