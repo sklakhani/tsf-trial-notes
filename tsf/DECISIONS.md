@@ -402,7 +402,7 @@ Consultant: not consulted. The choice follows from the user's own words.
 Affects: R-38.4, R-48, R-49, R-50 (unchanged under A), R-56; SPEC sections 3, 4, 5, 6, 8, 13, 14, 15; D-15, D-27.
 Whose call: supervisor
 Reviewed: 2026-12-12T04:00Z (run 5, QUESTION FOR YOU before the freeze): kept, option A, plus the docs line. The user's words are in tsf/source/2026-12-12-run5-review.md: "option 1, only the values that crash today, plus the one line in docs/product.md F2 that says a tags value that cannot be read as text answers 400 {\"error\": \"invalid tags\"}."
-Applied: not yet (the docs line, in the S9 fix round)
+Applied: r3
 
 ## D-29   2026-12-12T03:25Z   run 5, applying A-3 option 2 (raised by both r3-delta answer keys)
 About: Whether a request refused for invalid `tags` uses up a note id. Today `POST /notes` builds `{ id: nextId++, text, tags: tags.map(...) }`. The id is taken before `tags.map` throws, so a malformed `tags` that answers 500 still uses up the next id (src/server.js:14). The next good note skips a number.
