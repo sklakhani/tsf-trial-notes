@@ -394,14 +394,15 @@ About: What counts as a "malformed tags value" now that it answers 400 (A-3 opti
 Why it matters: It fixes exactly which requests change from 500 to 400 and which keep today's answer.
 Options: A. Exactly the `tags` values that make today's handlers throw, and so answer 500: in `POST /notes` with valid `text`, a `tags` that is present and not an array (a string, `null`, a number, a boolean, an object), or an array with an element that cannot be turned into text (for example `[{"toString": 1}]`); in `GET /notes`, a `tags` query value that cannot be turned into text (for example `?tags[toString]=x`). Each answers `400 {"error": "invalid tags"}`, with no stack and no file path. B. As A, and also any query `tags` that is an object, such as `?tags[x]=1`, which today answers `200 []`. C. As B, and also validate each body element's type (only strings).
 Chosen: A.
+Revised in r3 (run 5, the user's answer): A, and `docs/product.md` F2 gains one line saying that a `tags` value that cannot be read as text answers `400 {"error": "invalid tags"}`. This replaces "No document changes" in Why.
 Why: The user asked to fix "the malformed tags 500" and said "every other old route and behaviour stays as the code has it". `?tags[x]=1` answers `200 []` today (R-50; RESEARCH O-B9), and `[1, true]` is stored as `["1", "true"]` (R-44). Neither is a 500, so both stay. A changes only answers that are 500 today. The order stays: `text` is checked first, so blank `text` with bad `tags` is still `400 {"error": "text required"}` (R-43.4). The error is caught inside the two old handlers, around the `tags` processing alone. Nothing else in those handlers or in the app's error handling changes (D-21 stands for everything else). No document changes: `docs/product.md:11–12` describes only the well-formed case, and stays true.
 Recommended: A.
 If wrong: B is one more criterion and a one-line change, before or after the build.
 Consultant: not consulted. The choice follows from the user's own words.
 Affects: R-38.4, R-48, R-49, R-50 (unchanged under A), R-56; SPEC sections 3, 4, 5, 6, 8, 13, 14, 15; D-15, D-27.
 Whose call: supervisor
-Reviewed: not yet
-Applied: r3
+Reviewed: 2026-12-12T04:00Z (run 5, QUESTION FOR YOU before the freeze): kept, option A, plus the docs line. The user's words are in tsf/source/2026-12-12-run5-review.md: "option 1, only the values that crash today, plus the one line in docs/product.md F2 that says a tags value that cannot be read as text answers 400 {\"error\": \"invalid tags\"}."
+Applied: not yet (the docs line, in the S9 fix round)
 
 ## D-29   2026-12-12T03:25Z   run 5, applying A-3 option 2 (raised by both r3-delta answer keys)
 About: Whether a request refused for invalid `tags` uses up a note id. Today `POST /notes` builds `{ id: nextId++, text, tags: tags.map(...) }`. The id is taken before `tags.map` throws, so a malformed `tags` that answers 500 still uses up the next id (src/server.js:14). The next good note skips a number.
@@ -414,5 +415,5 @@ If wrong: one line of code and one criterion, before or after the build.
 Consultant: not consulted. Both independent answer keys raised it as open (tsf/checks/r3-delta/astra/key.md at aa74ac4, tsf/checks/r3-delta/deltacheck/key.md at 586da6b). Neither key is shown to the drafter.
 Affects: R-56; R-47; SPEC sections 5, 6, 8, 13, 15.
 Whose call: supervisor
-Reviewed: not yet
+Reviewed: 2026-12-12T04:00Z (run 5, QUESTION FOR YOU before the freeze): kept, option A. The user's words: "D-29 stands: a refused request creates nothing and uses up no note id."
 Applied: r3
