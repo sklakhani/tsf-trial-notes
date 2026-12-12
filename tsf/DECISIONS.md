@@ -20,7 +20,7 @@ If wrong: Easy to change before or after the build: one condition at startup or 
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: R for the delete guard; SPEC sections 5, 7, 11, 14, 16; the README change.
 Whose call: panel
-Reviewed: 2026-12-11: decision panel 1, unanimous A; 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-11: decision panel 1, unanimous A; 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-2   2026-12-10T23:55Z   run 3, S2
@@ -34,7 +34,7 @@ If wrong: Small change in one handler.
 Consultant: asked for unset key, ordering, duplicate headers and rotation to be settled (tsf/checks/consultant/S2-report.md); included.
 Affects: the delete-guard requirements; SPEC 5, 7, 11.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-3   2026-12-10T23:55Z   run 3, S2
@@ -48,7 +48,7 @@ If wrong: One check per route; easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the share-link requirements; SPEC 2, 5, 7, 11.
 Whose call: panel
-Reviewed: 2026-12-11: decision panel 1, A by 2 to 1; 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-11: decision panel 1, A by 2 to 1; 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-4   2026-12-10T23:55Z   run 3, S2
@@ -62,7 +62,7 @@ If wrong: Easy to change in one place; clients that stored paths keep working un
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the share-link requirements; SPEC 5, 10, 16.
 Whose call: panel
-Reviewed: 2026-12-11: decision panel 1, unanimous A; 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-11: decision panel 1, unanimous A; 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-5   2026-12-10T23:55Z   run 3, S2
@@ -76,7 +76,7 @@ If wrong: Easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the share-link requirements; SPEC 5, 8.
 Whose call: panel
-Reviewed: 2026-12-11: decision panel 1, unanimous A; 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-11: decision panel 1, unanimous A; 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-6   2026-12-10T23:55Z   run 3, S2
@@ -90,7 +90,7 @@ If wrong: Easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: share-link requirements; SPEC 8, 11, 13.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-7   2026-12-10T23:55Z   run 3, S2
@@ -104,7 +104,7 @@ If wrong: Easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: share-link requirements; SPEC 5, 7.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-8   2026-12-10T23:55Z   run 3, S2
@@ -118,7 +118,7 @@ If wrong: Easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: share-link requirements; SPEC 5.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-9   2026-12-10T23:55Z   run 3, S2
@@ -132,7 +132,7 @@ If wrong: Easy to change.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: the tag-filter requirement; SPEC 5, 6.
 Whose call: supervisor (moved back from user on 2026-12-11 after the S10 consultant: keeping today's parsing carries out your own instruction, "Nothing else changes", and its effect under AND is disclosed here; only changing the parsing, option B, would be your call. tsf/checks/S10/consultant/report.md)
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-10   2026-12-10T23:55Z   run 3, S2   (ruling under RULES rule 14)
@@ -146,7 +146,7 @@ If wrong: —
 Consultant: not consulted: a ruling that follows from the user's answer.
 Affects: the delete-guard requirements and their ticket.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-11   2026-12-10T23:55Z   run 3, S2
@@ -160,7 +160,7 @@ If wrong: wording only.
 Consultant: raised this question (tsf/checks/consultant/S2-report.md); gave no answer of its own.
 Affects: SPEC section 3 (Baseline), which now gives the exact wording of every change to both documents. Each change lands with the ticket that builds what it describes (D-26).
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-12   2026-12-11T00:30Z   run 3, S3
@@ -174,7 +174,7 @@ If wrong: Easy to change: one header.
 Consultant: not consulted.
 Affects: the delete-guard requirements; SPEC 5, 7, 11.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-13   2026-12-11T00:30Z   run 3, S3
@@ -188,7 +188,7 @@ If wrong: Easy to remove.
 Consultant: not consulted.
 Affects: share-link requirements; SPEC 5, 11, 14.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-14   2026-12-11T00:55Z   run 3, S3
@@ -202,7 +202,7 @@ If wrong: Easy to change.
 Consultant: not consulted.
 Affects: share-link requirements; SPEC 5, 11, 14.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-15   2026-12-11T01:20Z   run 3, S4   (ruling under RULES rule 14)
@@ -217,7 +217,7 @@ If wrong: Easy to change.
 Consultant: not consulted.
 Affects: the preservation requirement for malformed tags (S4 draft R-25); SPEC 6, 15.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept, changed only as A-3 option 2 requires (the user's words in tsf/source/2026-12-12-run5-review.md)
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept, changed only as A-3 option 2 requires (the user's words in tsf/source/2026-12-12-run5-review.md)
 Applied: r3
 
 ## D-16   2026-12-11T01:55Z   run 3, S5 (from Opus's S5 key, U-1)
@@ -231,7 +231,7 @@ If wrong: Easy to change.
 Consultant: not consulted.
 Affects: the delete-guard requirements; SPEC 5.2, 7, 16.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-17   2026-12-11T02:30Z   run 3, S5 (from both S5 checks)
@@ -245,7 +245,7 @@ If wrong: B is a small change.
 Consultant: not consulted.
 Affects: SPEC 7.3, 14, 16.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-18   2026-12-11T03:10Z   run 3, S6 (Astra's question)
@@ -259,7 +259,7 @@ If wrong: A target can be added in a later cycle with no rework.
 Consultant: not consulted.
 Affects: SPEC 11.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-19   2026-12-11T03:50Z   run 3, S7 (decision panel 2, Q1)
@@ -273,7 +273,7 @@ If wrong: Changing the token form invalidates every link that has been sent.
 Consultant: not consulted.
 Affects: SPEC 13; R-21 to R-35.
 Whose call: panel
-Reviewed: 2026-12-11: decision panel 2, unanimous A; 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-11: decision panel 2, unanimous A; 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-20   2026-12-11T03:50Z   run 3, S7 (decision panel 2, Q2)
@@ -287,7 +287,7 @@ If wrong: An embedding caller that expects the environment to be read gets delet
 Consultant: not consulted.
 Affects: SPEC 6 (preamble), 13, 15, 16; every test.
 Whose call: panel
-Reviewed: 2026-12-11: decision panel 2, A by 2 to 1; 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-11: decision panel 2, A by 2 to 1; 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-21   2026-12-11T03:50Z   run 3, S7 (decision panel 2, Q3)
@@ -301,7 +301,7 @@ If wrong: A local change in one file.
 Consultant: not consulted.
 Affects: SPEC 13; R-36 to R-39.
 Whose call: panel
-Reviewed: 2026-12-11: decision panel 2, unanimous A; 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-11: decision panel 2, unanimous A; 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-22   2026-12-11T04:30Z   run 3, S7 (from s7check's check, F2)
@@ -315,7 +315,7 @@ If wrong: Easy to change later.
 Consultant: not consulted.
 Affects: SPEC 13.6; R-37, R-39.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-23   2026-12-11T05:40Z   run 3, S9 (from the flow walk, F-1, a Blocker)
@@ -329,7 +329,7 @@ If wrong: A local change.
 Consultant: not consulted.
 Affects: SPEC 13.2; a new requirement in section 6 (R-71); section 15.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-24   2026-12-11T05:40Z   run 3, S9 (skeptic M-8; flow walk F-3)
@@ -343,7 +343,7 @@ If wrong: Easy to remove.
 Consultant: not consulted.
 Affects: a new requirement (R-70); SPEC 13.2, 15; the docs wording in section 3.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-25   2026-12-11T05:40Z   run 3, S9 (skeptic M-3; builder M2)
@@ -357,7 +357,7 @@ If wrong: Test-only.
 Consultant: not consulted.
 Affects: SPEC 13.5, 15, 16.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-26   2026-12-11T05:40Z   run 3, S9 (builder M5)
@@ -371,7 +371,7 @@ If wrong: Easy to change in the ticket plan.
 Consultant: not consulted.
 Affects: SPEC 3; the tickets.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## D-27   2026-12-11T06:40Z   run 3, S9 (the re-read panel, skeptic S-3)
@@ -386,10 +386,10 @@ If wrong: Moving them to Later costs nothing before the build.
 Consultant: not consulted.
 Affects: section 6.4 (R-40 to R-53); section 15.
 Whose call: supervisor (moved from user on 2026-12-11 after the S10 consultant: which tests demonstrate the freeze you already set is a verification choice, not scope. Moving a behaviour itself to Later would be your call. tsf/checks/S10/consultant/report.md)
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept, changed only as A-3 option 2 requires (the user's words in tsf/source/2026-12-12-run5-review.md)
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept, changed only as A-3 option 2 requires (the user's words in tsf/source/2026-12-12-run5-review.md)
 Applied: r3
 
-## D-28   2026-12-12T03:10Z   run 5, applying A-3 option 2
+## D-28   2026-12-12T03:04Z   run 5, applying A-3 option 2
 About: What counts as a "malformed tags value" now that it answers 400 (A-3 option 2, the user's words: "also fix the malformed tags 500; a malformed tags value in the body or in the query returns 400 with no stack and no server paths; a Should requirement; every other old route and behaviour stays as the code has it").
 Why it matters: It fixes exactly which requests change from 500 to 400 and which keep today's answer.
 Options: A. Exactly the `tags` values that make today's handlers throw, and so answer 500: in `POST /notes` with valid `text`, a `tags` that is present and not an array (a string, `null`, a number, a boolean, an object), or an array with an element that cannot be turned into text (for example `[{"toString": 1}]`); in `GET /notes`, a `tags` query value that cannot be turned into text (for example `?tags[toString]=x`). Each answers `400 {"error": "invalid tags"}`, with no stack and no file path. B. As A, and also any query `tags` that is an object, such as `?tags[x]=1`, which today answers `200 []`. C. As B, and also validate each body element's type (only strings).
@@ -402,10 +402,10 @@ If wrong: B is one more criterion and a one-line change, before or after the bui
 Consultant: not consulted. The choice follows from the user's own words.
 Affects: R-38.4, R-48, R-49, R-50 (unchanged under A), R-56; SPEC sections 3, 4, 5, 6, 8, 13, 14, 15; D-15, D-27.
 Whose call: supervisor
-Reviewed: 2026-12-12T04:00Z (run 5, QUESTION FOR YOU before the freeze): kept, option A, plus the docs line. The user's words are in tsf/source/2026-12-12-run5-review.md: "option 1, only the values that crash today, plus the one line in docs/product.md F2 that says a tags value that cannot be read as text answers 400 {\"error\": \"invalid tags\"}."
+Reviewed: 2026-12-12T03:38Z (run 5, QUESTION FOR YOU before the freeze): kept, option A, plus the docs line. The user's words are in tsf/source/2026-12-12-run5-review.md: "option 1, only the values that crash today, plus the one line in docs/product.md F2 that says a tags value that cannot be read as text answers 400 {\"error\": \"invalid tags\"}."
 Applied: r3; the reworded docs line in r4
 
-## D-29   2026-12-12T03:25Z   run 5, applying A-3 option 2 (raised by both r3-delta answer keys)
+## D-29   2026-12-12T03:06Z   run 5, applying A-3 option 2 (raised by both r3-delta answer keys)
 About: Whether a request refused for invalid `tags` uses up a note id. Today `POST /notes` builds `{ id: nextId++, text, tags: tags.map(...) }`. The id is taken before `tags.map` throws, so a malformed `tags` that answers 500 still uses up the next id (src/server.js:14). The next good note skips a number.
 Why it matters: It fixes the exact ids the tests and users see after a refused request.
 Options: A. A request refused with `400 {"error": "invalid tags"}` creates nothing and uses up no id, like the `400 {"error": "text required"}` refusal today. B. It uses up an id, as the 500 does today.
@@ -416,5 +416,5 @@ If wrong: one line of code and one criterion, before or after the build.
 Consultant: not consulted. Both independent answer keys raised it as open (tsf/checks/r3-delta/astra/key.md at aa74ac4, tsf/checks/r3-delta/deltacheck/key.md at 586da6b). Neither key is shown to the drafter.
 Affects: R-56; R-47; SPEC sections 5, 6, 8, 13, 15.
 Whose call: supervisor
-Reviewed: 2026-12-12T04:00Z (run 5, QUESTION FOR YOU before the freeze): kept, option A. The user's words: "D-29 stands: a refused request creates nothing and uses up no note id."
+Reviewed: 2026-12-12T03:38Z (run 5, QUESTION FOR YOU before the freeze): kept, option A. The user's words: "D-29 stands: a refused request creates nothing and uses up no note id."
 Applied: r3

@@ -41,7 +41,7 @@ If wrong: Nothing is built yet. A different audience mostly changes wording. Acc
 Consultant: not raised by the S2 consultant.
 Affects: SPEC sections 1, 2, 7; R-roles; every requirement naming a caller.
 Whose call: supervisor (moved from user on 2026-12-11 after the S10 consultant: the three roles are a model inferred from the routes, not a claim about your audience. If the people you mean are specific, or need accounts, tell us; that would be your call. tsf/checks/S10/consultant/report.md)
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## A-3   2026-12-10T23:50Z   run 3, S2
@@ -69,7 +69,7 @@ If wrong: Persistence would be a new cycle (a database for notes as well).
 Consultant: raised the restart, id reuse and multi-process cases; included above.
 Affects: SPEC sections 8, 12, 14; the share-link requirements.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
 
 ## A-5   2026-12-11T00:10Z   run 3, S2   — URGENT
@@ -97,5 +97,5 @@ If wrong: Moving Node is a CI change and a re-test, a ticket of its own.
 Consultant: not consulted.
 Affects: SPEC 12, 13, 14, 16.
 Whose call: supervisor
-Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
+Reviewed: 2026-12-12T02:59Z (run 5, REVIEW 2 of 3): kept; the user accepted the rest as recommended, word for word in tsf/source/2026-12-12-run5-review.md
 Applied: not yet
