@@ -16,6 +16,9 @@ One line per agent, written as it is created. Recording only; it limits nothing.
 | 2026-12-12 | 4 | setup | Opus (worker) | claude / opus (reports Opus 5.5, claude-opus-5-5), high | ee1bcf64-97d1-4dd7-aba7-60416d834cd0 | archived at the end of run 4 (the user stopped the review) | "ready" only; 1 turn |
 | 2026-12-12 | 4 | setup | Astra (worker) | codex / gpt-6.1-terra, high (reports "Codex (GPT-6)"; configuration confirmed by traycer_list_agents) | 0db9f813-a185-4b63-bbad-9d37f08d215a | archived at the end of run 4 (the user stopped the review) | "ready" only; 1 turn |
 | 2026-12-12 | 4 | setup | Supervisor (self) | claude / opus high | cd156fc4-966f-46ca-bf24-74e201a61d5e | ends the run | — |
+| 2026-12-12 | 5 | setup | Opus (worker) | claude / opus (reports Claude Opus 5.5, claude-opus-5-5), high | fbcaa658-6000-4f5c-a89e-800e3a9d2335 | working | "ready"; reported running three read-only git commands without the hooks-off export, and asked for the hooks directory (sent) |
+| 2026-12-12 | 5 | setup | Astra (worker) | codex / gpt-6.1-terra, high (reports "GPT-6 (Codex)") | a5da2d74-1c1a-4deb-b794-ae40ac4da45f | working | "ready" only; 1 turn |
+| 2026-12-12 | 5 | setup | Supervisor (self) | claude / opus high | 86154b37-993a-44bf-8c79-ef047177507e | ends the run | — |
 
 ## Scorecards
 
