@@ -252,3 +252,33 @@ An estimate, not a limit. Providers answering: Claude (`claude`) and GPT (`codex
 - No verdict, no gate, nothing applied; the specification stays r2.
 - Records pull request: none (the user's override, point 3). Compare link: https://github.com/sklakhani/tsf-trial-notes/compare/main...tsf/records
 - Workers archived; their worktrees removed; their local branches `tsf/w/4-*` kept, never pushed. The records worktree stays.
+
+## Run 5 (review run, cycle 1)
+
+- Supervisor: `86154b37-993a-44bf-8c79-ef047177507e`, claude `opus` high, in Traycer task `70bf0613-58a6-4586-b92c-08a1df077349` ("TSF trial run 5"). Empty hooks directory: `/tmp/claude-0/-root-work-tsf-trial-notes/108ceee0-0686-4342-9f74-d1856878da0f/scratchpad/hooks.1GQo`.
+- Kind of run: no gate is open; run 4 (review) was stopped by the user at REVIEW 3 of 5. So this is a **review run** (Step 2 table). Nothing moved since run 4: `main` is still `6483897`; every commit on `tsf/records` is the factory's own (`TSF supervisor`); under `tsf/source/` only the run-4 record of A-3 is not yet taken up. Issues and comments are not read (standing acceptance 4).
+- This run's prompt came straight from the user in the chat (not through the agent channel).
+
+### Setup table, run 5 (2026-12-12)
+
+| # | Item | Result |
+|---|---|---|
+| 1 | One folder | OK. `/root/work/tsf-trial-notes`, the only workspace, on `main`, clean. |
+| 2 | GitHub | FAILED as before: `gh auth status --hostname github.com` says "You are not logged into any GitHub hosts." Covered by standing acceptance 4 ("do not ask again"); the facts are unchanged. git 2.43.0. |
+| 3 | The repo | OK from git alone. `origin` is `git@github.com:sklakhani/tsf-trial-notes.git`, no push URL; the redirect check prints nothing and exits 1; `ls-remote` and fetch succeed. `main` `6483897`, `tsf/records` `1f0c535`, local equal to pushed. Not a fork, default `main`: the user's word from run 1. |
+| 4 | The repo's rules | OK. Tree unchanged (`.github` `c5a3717…`); no rule or notice file at any level (tested by name), no closed directory. `README.md` names `docs/` as the source of truth. |
+| 5 | Scope | OK. Notes SaaS web application. |
+| 6 | What pushes would set off | Unchanged. One workflow, `ci.yml`, `pull_request` only, `ubuntu-latest`, `contents: read`, no secrets. Pushes to `tsf/` branches start nothing; no pull requests are opened (the override). Deployments, webhooks, apps, default token permission: the user's word from run 1, not read. |
+| 7 | Where the factory runs | Unchanged. One SSH key through `core.sshCommand`, greeting `sklakhani/tsf-trial-notes` (a repository key); the SSH agent holds no identities; no credential helper, no saved password; no cloud, hosting, registrar, payment or registry login by name; no other checkouts; one host (`tsf-trial-1`). Traycer tasks with content: runs 1, 2, 3, 4 and 4b of this factory, none working; covered by standing acceptance 5. |
+
+### Agent plan, run 5 (review run)
+
+An estimate, not a limit. Grok and Gemini: `traycer_list_harness_models` refuses both ("Grok is disabled", "Antigravity is disabled"); the "without Grok" substitutions apply and there is no Neon. Models follow the owner's rule.
+
+| Stage / use | Agents | Provider and model |
+|---|---|---|
+| Long-lived workers (numbers for the verdict; drafting and checking the stages the answers reach) | 2 | claude `opus` high; codex `gpt-6.1-terra` high |
+| Second checker in Grok's seat, one per stage redone (only if A-3 or the open floor changes the specification) | up to 3 | codex `gpt-6.1-terra` / claude `sonnet` |
+| S9 panel and blessing of a changed revision, flow walk | up to 5 | as run 4 |
+| Decision panels (allowance) | up to 3 | claude `sonnet`, codex `gpt-6-luna`, claude `haiku` |
+| **Total** | **2 if nothing changes; about 13 at most** | |
