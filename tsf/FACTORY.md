@@ -301,3 +301,24 @@ An estimate, not a limit. Grok and Gemini: `traycer_list_harness_models` refuses
 - Noted for later runs: the codex seats' first reads of the 1,100-line specification were truncated three times out of five. Brief every reader to read in one command per chunk of at most 150 lines.
 - Noted: the supervisor's first REVIEW question used an option picker; the user said this run is headless and every question must be plain text.
 - Noted: some run-5 timestamps in the records were first written as estimates; they were corrected to the commit times before the gate.
+
+## Run 6 (build run, cycle 1, under gate 1)
+
+- Supervisor: `2d9da4b5-aafd-4f55-bb24-d66e6a008020`, claude `opus` high, in Traycer task `3903d586-5f8f-47ba-bb06-e0ad67f74d5c` ("TSF trial run 6 build"). Empty hooks directory: `/tmp/tsf-hooks.1xuNqc`.
+- Kind of run: gate 1 is `OPEN` on r4 and no `BUILD FINISHED` follows it, so this is a **build run** (Step 2 table). The gate's check passes: the `GATE OPEN` line and `GATE.md` agree (gate 1, r4); `tsf/spec/SPEC.md` is blob `53eb1941…` at the gate's commit `48c6f88` and now; `SPEC.md`, `GATE.md` and `TRACE.md` unchanged since `48c6f88` (only `STAGE-LOG.md`, `LEDGER.md`, `FACTORY.md` changed after it); `main` is still `6483897`, the gate's `INPUT READ`.
+- Nothing moved since run 5: `main` at `6483897`; every commit after the gate is the factory's; no file under `tsf/` changed by anyone else; nothing under `tsf/source/` waits (issues and comments not read: standing acceptance 4).
+- This run's prompt came straight from the user in the chat. Questions, if any, are asked in plain text (the user's run-5 instruction); a build run asks none.
+
+### Setup table, run 6 (2026-12-12)
+
+| # | Item | Result |
+|---|---|---|
+| 1 | One folder | OK. `/root/work/tsf-trial-notes`, the only workspace, on `main`, clean, 0 ahead / 0 behind. |
+| 2 | GitHub | FAILED as before: `gh auth status --hostname github.com` says "You are not logged into any GitHub hosts." Covered by standing acceptance 4 ("do not ask again"); the facts are unchanged. git 2.43.0. |
+| 3 | The repo | OK from git alone. `origin` `git@github.com:sklakhani/tsf-trial-notes.git`, no push URL; redirect check prints nothing and exits 1; `ls-remote` and fetch succeed. `main` `6483897`, `tsf/records` `780decb`, local equal to pushed; no `tsf/t/` branch exists. Not a fork, default `main`: the user's word from run 1. |
+| 4 | The repo's rules | OK. Tree unchanged (`.github` `c5a3717…`, `docs` `367b123…`, `src` `9a34d61…`, `test` `d3ad11a…`); no rule or notice file (tested by name); no closed directory. |
+| 5 | Scope | OK. Notes SaaS web application. |
+| 6 | What pushes would set off | Unchanged. One workflow, `ci.yml`, on `pull_request` only, `ubuntu-latest`, `contents: read`, no secrets. Pushes to `tsf/records` and `tsf/t/` branches start nothing; no pull requests are opened (the override). Deployments, webhooks, apps, default token permission: the user's word from run 1, not read. |
+| 7 | Where the factory runs | Unchanged. One SSH key through `core.sshCommand`, greeting `sklakhani/tsf-trial-notes` (a repository key); the SSH agent holds no identities; no credential helper, no saved password; no cloud, hosting, registrar, payment or registry login by name; no other checkouts; one host (`tsf-trial-1`). Traycer tasks with content: runs 1, 2, 3, 4, 4b and 5 of this factory, none working; covered by standing acceptance 5. |
+
+Machine: 4 CPUs, 7 GiB (`free`), Node v22.24.0.

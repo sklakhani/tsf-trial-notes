@@ -45,3 +45,5 @@ STAGE S10 CLOSED: e01180f7937dca4b88dce0f1954f23ae3d8a6316
 GATE OPEN: gate 1, r4
 RECORDS PULL REQUEST: none
 RUN 5 FINISHED: review, gate opened  2026-12-12T04:12:46Z  8 against 13
+RUN 6 STARTED: build  2026-12-12T04:18:04Z  2d9da4b5-aafd-4f55-bb24-d66e6a008020  TSF 0.6.1
+INPUT READ: 6483897296073e80c839399b5d5ac68f472f01cb; issues and comments up to 2026-12-12T04:18:04Z (not read: gh unavailable, standing user override for cycle 1)
