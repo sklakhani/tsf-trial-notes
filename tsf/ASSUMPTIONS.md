@@ -83,8 +83,8 @@ If wrong: Before the build, choosing 2 adds two requirements and changes the exi
 Consultant: raised it as a Blocker and proposed options 1 and 2 (tsf/checks/consultant/S2-report.md).
 Affects: SPEC sections 2, 3, 4, 7, 11, 12, 14, 16 (what only the user can do); every share-link requirement; DRIFT B14, B15. Under option 2 these change: R-21.1, R-22, R-40.1, R-46 and R-53 (the existing create-and-list test sends no key), section 7.2, and the wording of section 3's change 5 (raised by the S9 re-read panel, skeptic S-1).
 Whose call: user (scope, and a fact only the user has: where the server runs)
-Reviewed: not yet
-Applied: not yet
+Reviewed: 2026-12-12T02:30:00Z (run 4, REVIEW 2 of 5): kept, option 1. The user's words: "OPERATOR MESSAGE. REVIEW 2 of 5, A-5: option 1. The server is, and will be, behind a boundary I control; only GET /share/<token> is exposed to the public, over HTTPS. Keep the API as it is and keep the specification as it stands. Record this word for word."
+Applied: nothing to apply (r2 already says option 1)
 
 ## A-6   2026-12-11T00:30Z   run 3, S3
 About: The platform the product runs on. The repo pins Node 22 (CI `node-version: "22"`; the machine has v22.24.0, RULES §5.2) and Express 4.22.3 (package-lock.json). S3 found that Node 22 is in "Maintenance LTS" and reaches end of life on 2027-04-30, about four and a half months from now (fetched; tsf/checks/S3/opus/research-b.md:91–105). Express 4 is still supported, and 4.22.3 is the latest 4.x (research-b.md:547–553). No locked package has a known advisory today (research-b.md, finding 14). The specification assumes the stack stays as it is for this cycle.
