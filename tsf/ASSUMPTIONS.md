@@ -56,7 +56,7 @@ Consultant: agreed these must be stated as accepted limitations or put to you (t
 Affects: SPEC sections 4 (scope: Later), 14 (risks); DRIFT rows B05, B13, B14, B01–B18 generally.
 Whose call: user (scope)
 Reviewed: 2026-12-12T02:53Z (run 5, REVIEW 1 of 3): changed to option 2. The user's words: "OPERATOR MESSAGE. Your last turn was waiting on an option picker. This run is headless: nobody can see or answer a picker, so I stopped that turn to deliver my answer, which was queued behind it. My answer to REVIEW 1 of 3 (A-3) is option 2, as in my message just before this one: also fix the malformed tags 500; a malformed tags value in the body or in the query returns 400 with no stack and no server paths; a Should requirement; every other old route and behaviour stays as the code has it." (The "message just before this one" did not reach the supervisor; this message is the answer as received.)
-Applied: not yet
+Applied: r3
 
 ## A-4   2026-12-10T23:50Z   run 3, S2
 About: Where share links live. Notes are kept in memory and lost on restart (README.md:11: "No database: in-memory store, resets on restart."). The specification assumes share links are kept the same way, and lost on restart with the notes.

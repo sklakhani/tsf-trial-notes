@@ -210,6 +210,7 @@ About: How the specification shows that two known weaknesses are kept as they ar
 Why it matters: A test that asserts the whole 500 page would pin a leak in place and make fixing it later look like a regression.
 Options: A. A test asserts the status code only (500), never the body, and is named and commented as a known weakness kept under A-3, to be replaced when that is fixed. B. No test: the requirement is checked by review only. C. A test asserts the whole response.
 Chosen: A.
+Revised in r3 (run 5): A, now for the old-route controls that answer with a stack page: R-38.4 (`DELETE /notes/%E0%A4%A`, 400 before the route) and R-71.3 (`POST /notes` with body `{`, 400). Each asserts the status only, never the body, and is named and commented as a known weakness kept under A-3. R-48 and R-49 are withdrawn in r3 (A-3 option 2). Their replacement, R-56, asserts the status and the exact body `{"error": "invalid tags"}` with no stack line and no file path, because that answer is specified, not a leak. (Proposed by the r3 drafter; passed by deltacheck.)
 Why: It proves the freeze held, so the AND change did not silently change the parsing, without endorsing the leak.
 Recommended: A. If you choose A-3 option 2 (fix B05), these become tests for 400 instead.
 If wrong: Easy to change.
@@ -217,7 +218,7 @@ Consultant: not consulted.
 Affects: the preservation requirement for malformed tags (S4 draft R-25); SPEC 6, 15.
 Whose call: supervisor
 Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept, changed only as A-3 option 2 requires (the user's words in tsf/source/2026-12-12-run5-review.md)
-Applied: not yet
+Applied: r3
 
 ## D-16   2026-12-11T01:55Z   run 3, S5 (from Opus's S5 key, U-1)
 About: A `WORKSPACE_KEY` that can never be matched. Node trims spaces around a header value before the app sees it (tsf/spec/RESEARCH.md, O-B5, ran), so a configured key with surrounding spaces never matches. A key with characters outside printable ASCII does not match for any normal client either: the header arrives decoded as latin1 (`café` sent as UTF-8 arrives as `cafÃ©`; ran by s5check, tsf/checks/S5/s5check/key.md). Only a client that sent raw latin1 bytes could match it. In both cases deleting is, in practice, silently impossible.
@@ -378,6 +379,7 @@ About: How much of today's behaviour the build pins with tests. Requirements R-4
 Why it matters: About a fifth of the requirements, and their tests, are this. They are cheap, and they show the three changes left everything else alone. But a later fix of a pinned weakness must change its test, by a ruling.
 Options: A. Keep R-40 to R-53 as Should. B. Keep only the four that touch what the three changes edit (R-40 create, R-46 list, R-48 and R-49, the parsing on the line the AND change edits), and move the rest to Later. C. Move all of R-40 to R-53 to Later, and rely on review and the unchanged existing tests.
 Chosen: A.
+Revised in r3 (run 5): A, as changed by A-3 option 2. R-40 to R-53 keep their existing priorities (R-40, R-43 and R-46 Must; the rest Should), except R-48 and R-49, which are withdrawn and replaced by R-56 (Should, §6.4). R-56.10 to R-56.13 re-check R-43.4, R-44.1, R-50.1 and R-51.1 after the fix. (The drafter's proposal called all of them Should; both checkers found that wrong.)
 Why: The freeze is your instruction (A1:12), and the panel of S2 to S8 checked these. Tests are the cheapest proof that nothing else changed.
 Recommended: A. Choose B or C if you would rather build less.
 If wrong: Moving them to Later costs nothing before the build.
@@ -385,7 +387,7 @@ Consultant: not consulted.
 Affects: section 6.4 (R-40 to R-53); section 15.
 Whose call: supervisor (moved from user on 2026-12-11 after the S10 consultant: which tests demonstrate the freeze you already set is a verification choice, not scope. Moving a behaviour itself to Later would be your call. tsf/checks/S10/consultant/report.md)
 Reviewed: 2026-12-12T03:00Z (run 5, REVIEW 2 of 3): kept, changed only as A-3 option 2 requires (the user's words in tsf/source/2026-12-12-run5-review.md)
-Applied: not yet
+Applied: r3
 
 ## D-28   2026-12-12T03:10Z   run 5, applying A-3 option 2
 About: What counts as a "malformed tags value" now that it answers 400 (A-3 option 2, the user's words: "also fix the malformed tags 500; a malformed tags value in the body or in the query returns 400 with no stack and no server paths; a Should requirement; every other old route and behaviour stays as the code has it").
@@ -399,7 +401,7 @@ Consultant: not consulted. The choice follows from the user's own words.
 Affects: R-38.4, R-48, R-49, R-50 (unchanged under A), R-56; SPEC sections 3, 4, 5, 6, 8, 13, 14, 15; D-15, D-27.
 Whose call: supervisor
 Reviewed: not yet
-Applied: not yet
+Applied: r3
 
 ## D-29   2026-12-12T03:25Z   run 5, applying A-3 option 2 (raised by both r3-delta answer keys)
 About: Whether a request refused for invalid `tags` uses up a note id. Today `POST /notes` builds `{ id: nextId++, text, tags: tags.map(...) }`. The id is taken before `tags.map` throws, so a malformed `tags` that answers 500 still uses up the next id (src/server.js:14). The next good note skips a number.
@@ -413,4 +415,4 @@ Consultant: not consulted. Both independent answer keys raised it as open (tsf/c
 Affects: R-56; R-47; SPEC sections 5, 6, 8, 13, 15.
 Whose call: supervisor
 Reviewed: not yet
-Applied: not yet
+Applied: r3
