@@ -1,6 +1,6 @@
 # TRACE.md: requirements to their source, criteria, tickets, tests and results
 
-One row per requirement in `tsf/spec/SPEC.md` section 6. The tickets, tests and result columns stay empty until S9 and the build. Must and Should are both built this cycle; Later is not (SPEC §6).
+One row per requirement in `tsf/spec/SPEC.md` section 6. The tickets, tests and result columns stay empty until S9 and the build. Must and Should are both built this cycle; Later is not (SPEC §6). Revision r3 (run 5): A-3 option 2 applied. R-56 is now a Should, R-48 and R-49 are withdrawn, and R-38's control has changed.
 
 | id | requirement | priority | from | acceptance criteria | tickets | tests | result |
 |---|---|---|---|---|---|---|---|
@@ -43,32 +43,32 @@ One row per requirement in `tsf/spec/SPEC.md` section 6. The tickets, tests and 
 | R-35 | Token opens the link only when the path, as Express decodes it, is exactly the issued token | Should | D-6 | R-35.1, R-35.2, R-35.3, R-35.4, R-35.5 | | | |
 | R-36 | Share responses (any method, incl. HEAD and OPTIONS) carry no-store, no-referrer and noindex directives | Should | D-13 | R-36.1, R-36.2, R-36.3, R-36.4, R-36.5 | | | |
 | R-37 | Undecodable path on the three new routes: 404, no stack | Should | D-14 | R-37.1, R-37.2, R-37.3 | | | |
-| R-38 | Error inside the three new handlers: 404, no stack; old routes unchanged | Should | D-14 | R-38.1, R-38.2, R-38.3, R-38.4 | | | |
+| R-38 | Error inside the three new handlers: 404, no stack; old routes unchanged, except the malformed-tags cases, which answer 400 under R-56 (A-3 option 2) (r3: R-38.4's control is now `DELETE /notes/%E0%A4%A` answering 400 before the route, status only) | Should | D-14; D-21; D-15 (status only for the old-route control) | R-38.1, R-38.2, R-38.3, R-38.4 | | | |
 | R-39 | The share feature adds only its three routes, removes none | Should | docs/product.md:16 "no other routes exposed"; D-7; D-13; D-22 | R-39.1, R-39.2, R-39.3, R-39.4 | | | |
 | R-40 | Creating a note unchanged, no key | Must | docs/product.md:6 "`POST /notes` with `{"text": "..."}` creates a note; returns `{id, text, tags}`."; docs/product.md:11; A1:12 "Nothing else changes" | R-40.1 | | | |
 | R-41 | Omitted `tags` gives `[]` | Should | A1:12 "Nothing else changes"; src/server.js:10; A-3 | R-41.1 | | | |
 | R-42 | `text` kept exactly, surrounding spaces included | Should | A1:12 "Nothing else changes"; src/server.js:14; DRIFT B02; A-3 | R-42.1 | | | |
-| R-43 | Missing, blank or non-string `text`: 400, before `tags` | Must | A1:12 "Nothing else changes"; src/server.js:11–12; DRIFT B02 | R-43.1, R-43.2, R-43.3, R-43.4 | | | |
-| R-44 | Tag elements stringified and lowercased; duplicates and empty kept | Should | docs/product.md:11 "(lowercased on save)"; src/server.js:14; DRIFT B06; A-3 | R-44.1 | | | |
+| R-43 | Missing, blank or non-string `text`: 400, before `tags` | Must | A1:12 "Nothing else changes"; src/server.js:11–12; DRIFT B02 | R-43.1, R-43.2, R-43.3, R-43.4 (also R-56.10) | | | |
+| R-44 | Tag elements stringified and lowercased; duplicates and empty kept | Should | docs/product.md:11 "(lowercased on save)"; src/server.js:14; DRIFT B06; A-3 | R-44.1 (also R-56.11) | | | |
 | R-45 | Extra fields ignored; id never the client's | Should | A1:12 "Nothing else changes"; src/server.js:10, 14; DRIFT B08; A-3 | R-45.1 | | | |
 | R-46 | Listing unchanged: `[]` when empty, all newest first, no key | Must | docs/product.md:7 "`GET /notes` lists all notes, newest first."; A1:12 "Nothing else changes" | R-46.1, R-46.2 | | | |
 | R-47 | Fresh server starts empty, ids from 1 | Should | README.md:11 "No database: in-memory store, resets on restart."; DRIFT B09; A-4 | R-47.1, R-47.2 | | | |
-| R-48 | `tags` as a string or `null`, with valid text: still 500 (status only) | Should | A-3; D-15; DRIFT B05 | R-48.1, R-48.2 | | | |
-| R-49 | `?tags[toString]=x`: still 500 (status only) | Should | A-3; D-15; RESEARCH O-B8, O-B9 | R-49.1 | | | |
-| R-50 | `?tags[x]=1`: still `[]` | Should | A-3; RESEARCH O-B9 | R-50.1 | | | |
-| R-51 | JSON body over 102,400 bytes: still 413 | Should | A-3; RESEARCH O-B10 | R-51.1 | | | |
+| R-48 | Withdrawn in r3 (A-3 option 2): replaced by R-56 | — | A-3, reviewed 2026-12-12 (run 5), option 2 | — | | | |
+| R-49 | Withdrawn in r3 (A-3 option 2): replaced by R-56 | — | A-3, reviewed 2026-12-12 (run 5), option 2 | — | | | |
+| R-56 | A malformed `tags` value (body: present and not an array, or an element that cannot be turned into text; query: a value that cannot be turned into text) answers `400 {"error": "invalid tags"}`, no stack, no file path; nothing created, no id used up. Controls: R-43.4, R-44, R-50 and R-51 unchanged | Should | A-3 option 2, the user's words: "also fix the malformed tags 500; a malformed tags value in the body or in the query returns 400 with no stack and no server paths; a Should requirement; every other old route and behaviour stays as the code has it" (`tsf/ASSUMPTIONS.md`, A-3, Reviewed 2026-12-12T02:53Z); D-28 option A; D-29; DRIFT B05; RESEARCH O-B8, O-B9 | R-56.1, R-56.2, R-56.3, R-56.4, R-56.5, R-56.6, R-56.7, R-56.8, R-56.9, R-56.10, R-56.11, R-56.12, R-56.13 | | | |
+| R-50 | `?tags[x]=1`: still `[]` | Should | A-3; RESEARCH O-B9; D-28 (not a 500 today, so it stays) | R-50.1 (also R-56.12) | | | |
+| R-51 | JSON body over 102,400 bytes: still 413 | Should | A-3; RESEARCH O-B10 | R-51.1 (also R-56.13) | | | |
 | R-52 | `X-Powered-By: Express` still sent | Should | A-3; DRIFT B13 | R-52.1 | | | |
 | R-53 | The other existing tests pass unmodified | Should | A-3; A1:12 "the other behaviours stay as the code has them for now" | R-53.1 | | | |
 | R-54 | docs/product.md changes exactly as SPEC §3's changes 2 to 5 | Should | D-11; D-26; README.md:3 "`docs/` is the source of truth for product behaviour." | R-54.1 | | | |
 | R-55 | README.md changes exactly as SPEC §3's change 1 | Should | D-11; D-26; DRIFT M08 | R-55.1 | | | |
 | R-70 | The create answer (201 and 200) carries `Cache-Control: no-store` | Should | D-24 | R-70.1, R-70.2 | | | |
 | R-71 | The JSON parser does not run for requests under `/share/` | Should | D-23 | R-71.1, R-71.2, R-71.3 | | | |
-| R-56 | Malformed `tags`: 400 without a stack | Later | A-3 (option 2, not chosen) | R-56.1 (illustrative) | | | |
 | R-57 | Key on listing notes | Later | A-5 (option 2, not chosen) | R-57.1 (illustrative) | | | |
 | R-58 | Key on creating notes | Later | A-5 (option 2, not chosen) | R-58.1 (illustrative) | | | |
 | R-59 | Key on creating and revoking links | Later | D-3 (follows A-5) | R-59.1 (illustrative) | | | |
 | R-60 | Supported Node line | Later | A-6 | R-60.1 (illustrative) | | | |
-| R-61 | No `X-Powered-By` | Later | A-3 (DRIFT B13 kept by the freeze) | R-61.1 (illustrative) | | | |
+| R-61 | No `X-Powered-By` | Later | A-3 (DRIFT B13 kept by the freeze; option 2 leaves it) | R-61.1 (illustrative) | | | |
 | R-62 | Bounded store | Later | A-3 (consultant finding) | R-62.1 (illustrative) | | | |
 | R-63 | Bounded list response | Later | A-3 (consultant finding); DRIFT B17 | R-63.1 (illustrative) | | | |
 | R-64 | Excess repeated tags refused | Later | A-3 | R-64.1 (illustrative) | | | |
@@ -76,6 +76,6 @@ One row per requirement in `tsf/spec/SPEC.md` section 6. The tickets, tests and 
 | R-66 | Links expire | Later | D-6 (no expiry chosen) | R-66.1 (illustrative) | | | |
 | R-67 | Absolute `{url}` from a configured address | Later | D-4 (option B, not chosen) | R-67.1 (illustrative) | | | |
 
-**Locators.** A1:12 is `tsf/source/2026-12-10-run2-A1-answer.md:12`. D-n and A-n are entries in `tsf/DECISIONS.md` and `tsf/ASSUMPTIONS.md` (as at records `35cf642`).
+**Locators.** A1:12 is `tsf/source/2026-12-10-run2-A1-answer.md:12`. D-n and A-n are entries in `tsf/DECISIONS.md` and `tsf/ASSUMPTIONS.md` (as at records `35cf642`; for r3, A-3's Reviewed line, D-28 and D-29 as at records `16a2af7`).
 
-**Count.** 71 requirements: Must 20, Should 39, Later 12. R-68 and R-69 were added in S4 fix round 2, and R-70 and R-71 in the S9 fix round, with ids appended so that no other id moved.
+**Count.** 71 ids: Must 20, Should 38, Later 11, withdrawn 2. R-68 and R-69 were added in S4 fix round 2, and R-70 and R-71 in the S9 fix round, with ids appended so that no other id moved. In r3, R-56 moved from Later to Should, and R-48 and R-49 were withdrawn (ids kept, no priority, not reused).
