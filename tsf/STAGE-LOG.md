@@ -29,3 +29,5 @@ STAGE S10 CLOSED: 55c2de82509ad21b379a1648b1e6dfdb343ddb15
 RUN 3 FINISHED: spec, draft specification  2026-12-11T01:29:23Z  24 against 24
 RUN 4 STARTED: review  2026-12-12T02:18:31Z  cd156fc4-966f-46ca-bf24-74e201a61d5e  TSF 0.6.1
 INPUT READ: 6483897296073e80c839399b5d5ac68f472f01cb; issues and comments up to 2026-12-12T02:18:31Z (not read: gh unavailable, standing user override for cycle 1)
+RECORDS PULL REQUEST: none
+RUN 4 FINISHED: review, stopped by the user  2026-12-12T02:34:35Z  2 against 2

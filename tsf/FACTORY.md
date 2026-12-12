@@ -245,3 +245,10 @@ An estimate, not a limit. Providers answering: Claude (`claude`) and GPT (`codex
 | S9 blessing of a changed revision | up to 1 | codex `gpt-6.1-terra` high |
 | Decision panels (allowance) | up to 3 | claude `sonnet`, codex `gpt-6-luna`, claude `haiku` (Opus / gpt-6.1-terra if security) |
 | **Total** | **2 if nothing changes; about 13 at most** | |
+
+### Run 4 outcome
+
+- Stopped by the user at REVIEW 3 of 5 (2026-12-12T02:34:35Z). Answered: the paraphrase is confirmed (W8 passes for r2); A-5 is kept as option 1. Left for the next review run: A-3, the panel and supervisor entries in one item, and the open floor.
+- No verdict, no gate, nothing applied; the specification stays r2.
+- Records pull request: none (the user's override, point 3). Compare link: https://github.com/sklakhani/tsf-trial-notes/compare/main...tsf/records
+- Workers archived; their worktrees removed; their local branches `tsf/w/4-*` kept, never pushed. The records worktree stays.
